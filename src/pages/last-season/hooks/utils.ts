@@ -1,15 +1,17 @@
-import { Game, GameStatKeys, Player, SeasonRecords } from "../../../types";
+import {
+  Game,
+  GameStatKeys,
+  LocationPerformance,
+  Player,
+  SeasonRecords,
+} from "../../../types";
 import { getFantasyScoreForPlayerSeason } from "../../../utils/statsUtils";
 
 export const getBestAndWorstLocation = (
   games: Game[],
   playerId: string | undefined,
   scoringMatrix: Record<string, number>
-): {
-  best: { totalPoints: number; name: string };
-  worst: { totalPoints: number; name: string };
-  locationsCount: number;
-} => {
+): LocationPerformance => {
   const locationScores: Record<string, number> = {};
 
   games.forEach((game) => {

@@ -14,7 +14,7 @@ import { useAppContext } from "../../../context/AppContext";
 import { normalizeStat } from "../../../utils/statsUtils";
 import { getPlayerNameAbbreviation } from "../../players/utils/playerUtils";
 import { getPastSeasonHistoricalRecord } from "../../../backend/endpoints/records";
-import { getSeasonStart, getThreeMonthsAgo } from "../../../utils/dateUtils";
+import { getSeasonStart, getXMonthsAgo } from "../../../utils/dateUtils";
 import { SeasonRecords } from "../../../types";
 
 import ArrowUpwardOutlinedIcon from "@mui/icons-material/ArrowUpwardOutlined";
@@ -32,7 +32,7 @@ export const RankingTable: FC = () => {
       if (authState.user?.leagueId) {
         setLoading(true);
         const res = await getPastSeasonHistoricalRecord(
-          getSeasonStart(getThreeMonthsAgo())
+          getSeasonStart(getXMonthsAgo(3))
         );
         if (res) {
           setRecords(res);

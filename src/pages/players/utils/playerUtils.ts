@@ -10,6 +10,7 @@ import {
 import { defaultGameStat } from "../../../utils/constants";
 import { didPlayerWinGame } from "../../../utils/gameUtils";
 import { getFantasyScoreForPlayerSeason } from "../../../utils/statsUtils";
+import { getBestAndWorstLocation } from "../../last-season/hooks/utils";
 
 export const getPlayerNameAbbreviation = (player?: Player): string => {
   if (!player?.firstName || !player?.lastName) return "";
@@ -270,9 +271,15 @@ export const createRecordsForPlayers = async (
   let rankings: { playerId: string; fantasyScore: number }[] = [];
   playerIds.forEach((playerId) => {
     const stats = getStatsForPlayerGames(playerId, games, scoringMatrix);
+    const locationPerformance = getBestAndWorstLocation(
+      games,
+      playerId,
+      scoringMatrix
+    );
     if (stats.totalGames > 0) {
       records[playerId] = {
         ...stats,
+        locationPerformance,
         rank: 1000, // Placeholder for rank, to be updated next
       };
       rankings.push({

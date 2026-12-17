@@ -3,15 +3,14 @@ import { PageContainer } from "../../shared-components/PageContainer";
 import { Button, Card, Stack } from "@mui/material";
 import { useNavigate } from "react-router-dom";
 import { useAppContext } from "../../context/AppContext";
-import { handleExportGames, updateGamesWithTimestamps } from "./adminUtils";
-import AccessTimeIcon from "@mui/icons-material/AccessTime";
+import { handleExportGames } from "./adminUtils";
 import FileDownloadOutlinedIcon from "@mui/icons-material/FileDownloadOutlined";
 import SendOutlinedIcon from "@mui/icons-material/SendOutlined";
 import QueryStatsIcon from "@mui/icons-material/QueryStats";
 import {
   getSeasonStart,
   getSeasonString,
-  getThreeMonthsAgo,
+  getXMonthsAgo,
 } from "../../utils/dateUtils";
 import { createRecordsForPlayers } from "../players/utils/playerUtils";
 import { addNewSeasonRecords } from "../../backend/endpoints/records";
@@ -22,6 +21,7 @@ import {
 import { clearGame } from "../../redux/gameSlice";
 import { Clear } from "@mui/icons-material";
 import { useDispatch } from "react-redux";
+import { Timestamp } from "firebase/firestore";
 
 export const AppAdminPage: FC = () => {
   const {
@@ -80,6 +80,7 @@ export const AppAdminPage: FC = () => {
                 records,
                 leagueId: league?.id ?? "",
                 seasonEndDate: getSeasonStart(),
+                createdAt: Timestamp.fromDate(new Date()),
               };
               const newId = await addNewSeasonRecords(resolvedRecords);
               if (newId) {
@@ -89,7 +90,7 @@ export const AppAdminPage: FC = () => {
               }
             }}
           >
-            Calculate and infill {getSeasonString(getThreeMonthsAgo())} season
+            Calculate {getSeasonString(getXMonthsAgo(3))} season
           </Button>
         </Card>
         <Card sx={{ p: 2 }}>

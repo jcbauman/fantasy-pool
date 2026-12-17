@@ -16,28 +16,15 @@ import { ScratchKing } from "./components/ScratchKing";
 export const LastSeasonPage: FC = () => {
   const { player, loading: loadingPlayer } = usePlayerParams(true);
   const { records } = useAppContext();
-  const [playerGames, setPlayerGames] = useState<Game[]>([]);
-  const [loadingGames, setLoadingGames] = useState(true);
   const { confettiComponent, launchConfetti } = useConfetti();
-  useEffect(() => {
-    const fetchPlayerData = async (id: string) => {
-      setLoadingGames(true);
-      const thisPlayerGames = await getPlayerGamesForLastSeason(id);
-      setPlayerGames(thisPlayerGames || []);
-      setLoadingGames(false);
-    };
-    if (player?.id) {
-      fetchPlayerData(player?.id);
-    }
-  }, [player]);
   const showLastSeasonTab = canSeeLastSeason(records, player?.id);
   const playerPlaced = player?.id && records && records?.[player?.id]?.rank < 4;
   useEffect(() => {
     if (playerPlaced) launchConfetti();
   }, [launchConfetti, playerPlaced]);
   return (
-    <PageContainer loading={loadingGames || loadingPlayer} authedRoute>
-      {showLastSeasonTab ? (
+    <PageContainer loading={loadingPlayer} authedRoute>
+      {showLastSeasonTab && player && records ? (
         <Stack
           direction="column"
           sx={{ width: "100%", height: "100%", p: 1, overflowY: "auto" }}
@@ -45,9 +32,13 @@ export const LastSeasonPage: FC = () => {
         >
           {playerPlaced && confettiComponent()}
           <YourPosition player={player} />
-          {player && <PlayerSeasonStats games={playerGames} player={player} />}
+          {player && (
+            <PlayerSeasonStats rawStats={records[player.id]} player={player} />
+          )}
           <RankingTable />
-          <TopLocation games={playerGames} player={player} />
+          <TopLocation
+            locationPerformance={records[player.id]?.locationPerformance}
+          />
           <ScratchKing />
         </Stack>
       ) : (

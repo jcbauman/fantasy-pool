@@ -21,7 +21,7 @@ import { useEffect, useState } from "react";
 import { Game } from "../../types";
 import { firestore, GAMES_COLLECTION } from "../firebase/controller";
 import { sortGamesByDate } from "../../utils/gameUtils";
-import { getSeasonStart, getThreeMonthsAgo } from "../../utils/dateUtils";
+import { getSeasonStart, getXMonthsAgo } from "../../utils/dateUtils";
 import { sendErrorNotification } from "../../shared-components/toasts/notificationToasts";
 
 export const useFetchGames = (): Game[] => {
@@ -141,7 +141,7 @@ export const getAllGamesForLastSeason = async (): Promise<
   Game[] | undefined
 > => {
   const startDate = Timestamp.fromDate(
-    new Date(getSeasonStart(getThreeMonthsAgo()))
+    new Date(getSeasonStart(getXMonthsAgo(3)))
   );
   const endDate = Timestamp.fromDate(new Date(getSeasonStart()));
 
@@ -168,7 +168,7 @@ export const getPlayerGamesForLastSeason = async (
   playerId: string
 ): Promise<Game[] | undefined> => {
   const startDate = Timestamp.fromDate(
-    new Date(getSeasonStart(getThreeMonthsAgo()))
+    new Date(getSeasonStart(getXMonthsAgo(3)))
   );
   const endDate = Timestamp.fromDate(new Date(getSeasonStart()));
 

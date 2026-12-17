@@ -47,9 +47,9 @@ export const getSeasonEmoji = (date?: Date): string => {
   return seasons[seasonIndex];
 };
 
-export const getThreeMonthsAgo = (specificDate?: Date): Date => {
+export const getXMonthsAgo = (numMonths: number, specificDate?: Date): Date => {
   const now = specificDate ?? new Date();
-  now.setMonth(now.getMonth() - 3);
+  now.setMonth(now.getMonth() - numMonths);
   return now;
 };
 

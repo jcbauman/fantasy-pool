@@ -110,10 +110,14 @@ export interface FullSeasonRecordObject {
   seasonEndDate: string;
   records: SeasonRecords;
   leagueId: string;
+  createdAt?: Timestamp;
 }
 
 export interface SeasonRecords {
-  [playerId: string]: StatsForPlayerGames & { rank: number };
+  [playerId: string]: StatsForPlayerGames & {
+    rank: number;
+    locationPerformance?: LocationPerformance;
+  };
 }
 
 export type StatsForPlayerGames = GameStat & {
@@ -124,3 +128,9 @@ export type StatsForPlayerGames = GameStat & {
   fantasyScore: number;
   fantasyGameAvg: number;
 };
+
+export interface LocationPerformance {
+  best: { totalPoints: number; name: string };
+  worst: { totalPoints: number; name: string };
+  locationsCount: number;
+}

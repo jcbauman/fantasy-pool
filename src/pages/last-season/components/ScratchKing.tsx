@@ -4,8 +4,11 @@ import { useAppContext } from "../../../context/AppContext";
 import { getPlayerWithMostScratches } from "../hooks/utils";
 
 export const ScratchKing: React.FC = () => {
-  const { records, players } = useAppContext();
-  const { scratcher, count } = getPlayerWithMostScratches(records, players);
+  const { lastSeasonRecords, players } = useAppContext();
+  const { scratcher, count } = getPlayerWithMostScratches(
+    lastSeasonRecords,
+    players
+  );
   const containerRef = useRef<HTMLDivElement | null>(null);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const [revealed, setRevealed] = useState(false);
@@ -180,7 +183,9 @@ export const ScratchKing: React.FC = () => {
                   textShadow: "2px 2px 4px rgba(0, 0, 0, 0.7)",
                 }}
               >
-                in {records?.[scratcher?.id ?? ""]?.totalGames ?? "all"} games
+                in{" "}
+                {lastSeasonRecords?.[scratcher?.id ?? ""]?.totalGames ?? "all"}{" "}
+                games
               </Typography>
             </Stack>
           </Slide>

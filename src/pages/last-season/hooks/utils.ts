@@ -12,21 +12,30 @@ export const getBestAndWorstLocation = (
   playerId: string | undefined,
   scoringMatrix: Record<string, number>
 ): LocationPerformance => {
-  const locationScores: Record<string, number> = {};
+  if (!playerId) {
+    return {
+      best: { totalPoints: 0, name: "N/A" },
+      worst: { totalPoints: 0, name: "N/A" },
+      locationsCount: 0,
+    };
+  }
 
+  const locationScores: Record<string, number> = {};
   games.forEach((game) => {
-    const score = getFantasyScoreForPlayerSeason(
-      [game],
-      playerId,
-      scoringMatrix
-    );
-    if (game.location)
-      locationScores[game.location] =
-        (locationScores[game.location] || 0) + score;
+    if (game.playerIds.includes(playerId)) {
+      const score = getFantasyScoreForPlayerSeason(
+        [game],
+        playerId,
+        scoringMatrix
+      );
+      if (game.location)
+        locationScores[game.location] =
+          (locationScores[game.location] || 0) + score;
+    }
   });
 
   const locations = Object.entries(locationScores);
-  if (locations.length === 0 || !playerId) {
+  if (locations.length === 0) {
     return {
       best: { totalPoints: 0, name: "N/A" },
       worst: { totalPoints: 0, name: "N/A" },

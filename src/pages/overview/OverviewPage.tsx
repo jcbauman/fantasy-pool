@@ -32,7 +32,7 @@ const WRAPPED_STORAGE_KEY = "2024_wrapped_storage_keyyy";
 export const OverviewComponent: FC = () => {
   const {
     league,
-    records,
+    lastSeasonRecords,
     authState: { player, user },
     notificationBadgesState,
     initialLoading,
@@ -57,7 +57,7 @@ export const OverviewComponent: FC = () => {
   const [showNewSeasonDialog, setShowNewSeasonDialog] = useState(
     !hasSeenNewSeasonDialog
   );
-  const showLastSeasonTab = canSeeLastSeason(records, player?.id);
+  const showLastSeasonTab = canSeeLastSeason(lastSeasonRecords, player?.id);
 
   return (
     <PageContainer authedRoute loading={initialLoading}>

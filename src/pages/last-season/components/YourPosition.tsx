@@ -15,9 +15,9 @@ import { PlayerAvatar } from "../../../shared-components/PlayerAvatar";
 export const YourPosition: FC<{ player: Player | undefined }> = ({
   player,
 }) => {
-  const { records } = useAppContext();
-  if (!player || !records) return <></>;
-  const rank = records[player.id]?.rank;
+  const { lastSeasonRecords } = useAppContext();
+  if (!player || !lastSeasonRecords) return <></>;
+  const rank = lastSeasonRecords[player.id]?.rank;
   const medal = getMedal(rank);
   return (
     <Card elevation={10} sx={{ flexShrink: 0 }}>
@@ -74,7 +74,8 @@ export const YourPosition: FC<{ player: Player | undefined }> = ({
               letterSpacing: 1.5,
             }}
           >
-            {normalizeStat(records[player.id]?.fantasyScore)} fantasy points
+            {normalizeStat(lastSeasonRecords[player.id]?.fantasyScore)} fantasy
+            points
           </Typography>
           <Stack
             direction="row"
@@ -85,21 +86,27 @@ export const YourPosition: FC<{ player: Player | undefined }> = ({
             }}
           >
             <Typography variant="overline" sx={{ fontSize: "12px" }}>
-              <i>{records[player.id]?.totalGames} games</i>
+              <i>{lastSeasonRecords[player.id]?.totalGames} games</i>
             </Typography>
             <Typography variant="overline" sx={{ fontSize: "12px" }}>
               <i>|</i>
             </Typography>
             <Typography variant="overline" sx={{ fontSize: "12px" }}>
               <i>
-                {normalizePercentage(records[player.id]?.winPercentage)} wins
+                {normalizePercentage(
+                  lastSeasonRecords[player.id]?.winPercentage
+                )}{" "}
+                wins
               </i>
             </Typography>
             <Typography variant="overline" sx={{ fontSize: "12px" }}>
               <i>|</i>
             </Typography>
             <Typography variant="overline" sx={{ fontSize: "12px" }}>
-              <i>{normalizeStat(records[player.id]?.fantasyGameAvg)} avg</i>
+              <i>
+                {normalizeStat(lastSeasonRecords[player.id]?.fantasyGameAvg)}{" "}
+                avg
+              </i>
             </Typography>
           </Stack>
         </Stack>

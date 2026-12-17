@@ -21,7 +21,7 @@ import ArrowUpwardOutlinedIcon from "@mui/icons-material/ArrowUpwardOutlined";
 import ArrowDownwardOutlinedIcon from "@mui/icons-material/ArrowDownwardOutlined";
 
 export const RankingTable: FC = () => {
-  const { records, players, authState } = useAppContext();
+  const { lastSeasonRecords, players, authState } = useAppContext();
   const [twoSeasonsAgoRecords, setRecords] = useState<
     SeasonRecords | undefined
   >(undefined);
@@ -45,16 +45,16 @@ export const RankingTable: FC = () => {
     getLastSeasonRecords();
   }, [authState.user?.leagueId]);
 
-  if (!records || !players) return <></>;
+  if (!lastSeasonRecords || !players) return <></>;
   const sortedPlayers = [...players].sort((a, b) => {
-    const aRecord = records[a.id];
-    const bRecord = records[b.id];
+    const aRecord = lastSeasonRecords[a.id];
+    const bRecord = lastSeasonRecords[b.id];
     return (bRecord?.fantasyScore || 0) - (aRecord?.fantasyScore || 0);
   });
   const filteredPlayers = sortedPlayers.filter(
     (p) =>
-      records[p.id]?.fantasyScore !== undefined &&
-      records[p.id]?.fantasyScore !== 0
+      lastSeasonRecords[p.id]?.fantasyScore !== undefined &&
+      lastSeasonRecords[p.id]?.fantasyScore !== 0
   );
   return (
     <Card sx={{ flexShrink: 0, py: 2 }}>
@@ -99,7 +99,9 @@ export const RankingTable: FC = () => {
                   </TableCell>
                   <TableCell sx={{ textAlign: "center" }}>
                     <Typography>
-                      {normalizeStat(records[player.id]?.fantasyScore ?? 0)}
+                      {normalizeStat(
+                        lastSeasonRecords[player.id]?.fantasyScore ?? 0
+                      )}
                     </Typography>
                   </TableCell>
                   <TableCell sx={{ textAlign: "center" }}>

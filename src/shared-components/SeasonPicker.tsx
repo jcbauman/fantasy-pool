@@ -25,45 +25,33 @@ export const SeasonPicker: React.FC<{
   return (
     <Card sx={{ flexShrink: 0, p: 1, mb: 0 }}>
       <Stack
-        display="flex"
+        direction="row"
         alignItems="center"
-        justifyContent="center"
-        width="100%"
+        sx={{ width: "full", flexShrink: 0 }}
+        justifyContent="space-between"
       >
-        <Divider flexItem />
-        <Stack
-          direction="row"
-          alignItems="center"
-          sx={{ width: "full", flexShrink: 0 }}
-          justifyContent="space-between"
+        <IconButton
+          size="large"
+          onClick={() => {
+            onChange(seasonsAgo + 1);
+            fireAnalyticsEvent("LastSeason_Clicked_SeasonBack");
+          }}
         >
-          <IconButton
-            size="large"
-            onClick={() => {
-              onChange(seasonsAgo + 1);
-              fireAnalyticsEvent("LastSeason_Clicked_SeasonBack");
-            }}
-          >
-            <KeyboardBackspaceIcon />
-          </IconButton>
-          <Typography
-            variant="h6"
-            sx={{ mx: 1, whiteSpace: "nowrap", my: 0.5 }}
-          >
-            {formatSeasonString(selectedSeasonDate)}
-          </Typography>
-          <IconButton
-            size="large"
-            onClick={() => {
-              onChange(seasonsAgo - 1);
-              fireAnalyticsEvent("LastSeason_Clicked_SeasonForward");
-            }}
-            disabled={currSeasonDate.getTime() === selectedSeasonDate.getTime()}
-          >
-            <EastIcon />
-          </IconButton>
-        </Stack>
-        <Divider flexItem />
+          <KeyboardBackspaceIcon />
+        </IconButton>
+        <Typography variant="h6" sx={{ mx: 1, whiteSpace: "nowrap", my: 0.5 }}>
+          {formatSeasonString(selectedSeasonDate)}
+        </Typography>
+        <IconButton
+          size="large"
+          onClick={() => {
+            onChange(seasonsAgo - 1);
+            fireAnalyticsEvent("LastSeason_Clicked_SeasonForward");
+          }}
+          disabled={currSeasonDate.getTime() === selectedSeasonDate.getTime()}
+        >
+          <EastIcon />
+        </IconButton>
       </Stack>
     </Card>
   );

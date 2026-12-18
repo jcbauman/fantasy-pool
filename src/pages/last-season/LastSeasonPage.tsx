@@ -19,13 +19,16 @@ import { FullSeasonRecordObject, SeasonRecords } from "../../types";
 
 export const LastSeasonPage: FC = () => {
   const { player, loading: loadingPlayer } = usePlayerParams(true);
-  const { lastSeasonRecords, league } = useAppContext();
+  const {
+    league,
+    authState: { user },
+  } = useAppContext();
   const { confettiComponent, launchConfetti } = useConfetti();
 
   //number of seasons ago
   const [numSeasonOnView, setNumSeasonOnView] = useState(1);
   const [seasonOnView, setSeasonOnView] = useState<SeasonRecords | undefined>(
-    lastSeasonRecords
+    undefined
   );
   const [twoSeasonsAgoRecordsOnView, setTwoSeasonsAgoRecordsOnView] = useState<
     SeasonRecords | undefined
@@ -47,11 +50,10 @@ export const LastSeasonPage: FC = () => {
   }, [numSeasonOnView, allRecords]);
 
   const navigate = useNavigate();
-  const showLastSeasonTab = canSeeLastSeason(lastSeasonRecords, player?.id);
+  const showLastSeasonTab = canSeeLastSeason(seasonOnView, player?.id);
   const playerPlaced =
-    player?.id &&
-    lastSeasonRecords &&
-    lastSeasonRecords?.[player?.id]?.rank < 4;
+    player?.id && seasonOnView && seasonOnView?.[player?.id]?.rank < 4;
+
   useEffect(() => {
     if (playerPlaced) launchConfetti();
   }, [playerPlaced]);
@@ -71,11 +73,13 @@ export const LastSeasonPage: FC = () => {
   return (
     <PageContainer loading={loadingPlayer} authedRoute>
       <Stack direction="column">
-        <PlayerPicker
-          onChange={(pID: string) => navigate(`/last-season/${pID ?? ""}`)}
-          value={player}
-        />
-        <Stack sx={{ px: 1 }}>
+        <Stack sx={{ px: 1, gap: 1, mt: 1 }}>
+          {user?.isAppAdmin && (
+            <PlayerPicker
+              onChange={(pID: string) => navigate(`/last-season/${pID ?? ""}`)}
+              value={player}
+            />
+          )}
           <SeasonPicker
             seasonsAgo={numSeasonOnView}
             onChange={setNumSeasonOnView}
@@ -110,9 +114,10 @@ export const LastSeasonPage: FC = () => {
               height: "100%",
               alignItems: "center",
               justifyContent: "center",
+              mt: 2,
             }}
           >
-            <Typography>No games to show from last season</Typography>
+            <Typography>No games to show from this season</Typography>
           </Stack>
         )}
       </Stack>

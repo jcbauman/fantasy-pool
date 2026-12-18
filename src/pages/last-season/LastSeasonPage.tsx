@@ -73,7 +73,8 @@ export const LastSeasonPage: FC = () => {
   return (
     <PageContainer loading={loadingPlayer} authedRoute>
       <Stack direction="column">
-        <Stack sx={{ px: 1, gap: 1, mt: 1 }}>
+        <Stack sx={{ px: 1, gap: 1 }}>
+          {confettiComponent()}
           {user?.isAppAdmin && (
             <PlayerPicker
               onChange={(pID: string) => navigate(`/last-season/${pID ?? ""}`)}
@@ -91,7 +92,6 @@ export const LastSeasonPage: FC = () => {
             sx={{ width: "100%", height: "100%", p: 1, overflowY: "auto" }}
             spacing={2}
           >
-            {playerPlaced && confettiComponent()}
             <YourPosition player={player} records={seasonOnView} />
             {player && (
               <PlayerSeasonStats

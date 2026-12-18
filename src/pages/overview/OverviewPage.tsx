@@ -181,7 +181,7 @@ export const OverviewComponent: FC = () => {
                       <CalendarMonthOutlined />
                     </Badge>
                   </ListItemIcon>
-                  <ListItemText primary="Previous seasons" />
+                  <ListItemText primary="League history" />
                 </ListItemButton>
               </ListItem>
             )}
@@ -201,7 +201,7 @@ export const OverviewComponent: FC = () => {
                     <InfoOutlinedIcon />
                   </Badge>
                 </ListItemIcon>
-                <ListItemText primary="League info" />
+                <ListItemText primary="General info" />
               </ListItemButton>
             </ListItem>
             <Divider component="li" />

@@ -38,6 +38,39 @@ export const getPastSeasonHistoricalRecord = async (
   }
 };
 
+export const getAllRecordsForLeague = async (
+  leagueId: string
+): Promise<FullSeasonRecordObject[] | undefined> => {
+  const q = query(RECORDS_COLLECTION, where("leagueId", "==", leagueId));
+
+  try {
+    const querySnapshot = await getDocs(q);
+    const documents = querySnapshot.docs.map((doc) => ({
+      id: doc.id,
+      ...doc.data(),
+    })) as (FullSeasonRecordObject & { id: string })[];
+
+    const recordsByDate = new Map<string, typeof documents>();
+
+    documents.forEach((doc) => {
+      const group = recordsByDate.get(doc.seasonEndDate) ?? [];
+      group.push(doc);
+      recordsByDate.set(doc.seasonEndDate, group);
+    });
+
+    return Array.from(recordsByDate.values()).map((group) => {
+      const mostRecent = group
+        .filter((doc) => doc.createdAt)
+        .sort((a, b) => b.createdAt!.toMillis() - a.createdAt!.toMillis())[0];
+
+      return mostRecent ?? group[0];
+    });
+  } catch (error) {
+    sendErrorNotification(`Error querying records: ${error}`);
+    return [];
+  }
+};
+
 export const addNewSeasonRecords = async (
   record: FullSeasonRecordObject
 ): Promise<string | undefined> => {

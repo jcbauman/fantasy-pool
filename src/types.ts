@@ -40,6 +40,7 @@ export interface League {
   leagueManagerMessage?: string;
   scoringMatrix?: { [key: string]: number };
   release2024Wrapped?: boolean;
+  seasonLength?: number;
 }
 
 export interface Game {
@@ -111,6 +112,7 @@ export interface FullSeasonRecordObject {
   records: SeasonRecords;
   leagueId: string;
   createdAt?: Timestamp;
+  id?: string;
 }
 
 export interface SeasonRecords {

@@ -20,30 +20,11 @@ import { SeasonRecords } from "../../../types";
 import ArrowUpwardOutlinedIcon from "@mui/icons-material/ArrowUpwardOutlined";
 import ArrowDownwardOutlinedIcon from "@mui/icons-material/ArrowDownwardOutlined";
 
-export const RankingTable: FC = () => {
-  const { lastSeasonRecords, players, authState } = useAppContext();
-  const [twoSeasonsAgoRecords, setRecords] = useState<
-    SeasonRecords | undefined
-  >(undefined);
-  const [loading, setLoading] = useState(true);
-
-  useEffect(() => {
-    const getLastSeasonRecords = async (): Promise<void> => {
-      if (authState.user?.leagueId) {
-        setLoading(true);
-        const res = await getPastSeasonHistoricalRecord(
-          getSeasonStart(getXMonthsAgo(3))
-        );
-        if (res) {
-          setRecords(res);
-        } else {
-          setRecords(undefined);
-        }
-      }
-      setLoading(false);
-    };
-    getLastSeasonRecords();
-  }, [authState.user?.leagueId]);
+export const RankingTable: FC<{
+  lastSeasonRecords: SeasonRecords | undefined;
+  twoSeasonsAgoRecords: SeasonRecords | undefined;
+}> = ({ lastSeasonRecords, twoSeasonsAgoRecords }) => {
+  const { players, authState } = useAppContext();
 
   if (!lastSeasonRecords || !players) return <></>;
   const sortedPlayers = [...players].sort((a, b) => {
@@ -105,13 +86,9 @@ export const RankingTable: FC = () => {
                     </Typography>
                   </TableCell>
                   <TableCell sx={{ textAlign: "center" }}>
-                    {loading ? (
-                      <CircularProgress size={20} />
-                    ) : (
-                      getDeltaIcon(
-                        rank + 1,
-                        twoSeasonsAgoRecords?.[player.id]?.rank
-                      )
+                    {getDeltaIcon(
+                      rank + 1,
+                      twoSeasonsAgoRecords?.[player.id]?.rank
                     )}
                   </TableCell>
                 </TableRow>

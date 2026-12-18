@@ -38,7 +38,7 @@ export const OverviewComponent: FC = () => {
     initialLoading,
   } = useAppContext();
   const isLeagueAdmin = league?.leagueManagerId === user?.id;
-  const seasonString = formatSeasonString();
+  const seasonString = formatSeasonString(undefined, true);
   const NEW_SEASON_STORAGE_KEY = seasonString;
   const LAST_SEASON_STORAGE_KEY = `${seasonString}-last-season`;
   const LATEST_RULE_STORAGE_KEY = "rule-july-25-25";
@@ -181,7 +181,7 @@ export const OverviewComponent: FC = () => {
                       <CalendarMonthOutlined />
                     </Badge>
                   </ListItemIcon>
-                  <ListItemText primary="Last season" />
+                  <ListItemText primary="Previous seasons" />
                 </ListItemButton>
               </ListItem>
             )}

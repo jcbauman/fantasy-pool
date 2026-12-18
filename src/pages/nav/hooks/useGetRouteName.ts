@@ -50,7 +50,7 @@ export const useTopNav = (): UseTopNav => {
     return { title: "Edit game", showBackButton: true };
   } else if (location.pathname.startsWith("/last-season"))
     return {
-      title: `${getSeasonString(getXMonthsAgo(3))} season`,
+      title: "Previous seasons",
       showBackButton: true,
     };
   else if (location.pathname === "/forgot-password")

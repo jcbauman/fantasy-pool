@@ -2,8 +2,6 @@ import { Stack, Typography } from "@mui/material";
 import { FC, useEffect, useState } from "react";
 import { PageContainer } from "../../shared-components/PageContainer";
 import { useAppContext } from "../../context/AppContext";
-import { getPlayerGamesForLastSeason } from "../../backend/endpoints/games";
-import { Game, Player } from "../../types";
 import { RankingTable } from "./components/RankingTable";
 import { YourPosition } from "./components/YourPosition";
 import { TopLocation } from "./components/TopLocation";
@@ -13,12 +11,42 @@ import { canSeeLastSeason } from "../../utils/gameUtils";
 import { useConfetti } from "../../shared-components/hooks/useConfetti";
 import { ScratchKing } from "./components/ScratchKing";
 import { PlayerPicker } from "../../shared-components/PlayerPicker";
+import { useNavigate } from "react-router-dom";
+import { SeasonPicker } from "../../shared-components/SeasonPicker";
+import { getSeasonStart, getXMonthsAgo } from "../../utils/dateUtils";
+import { getAllRecordsForLeague } from "../../backend/endpoints/records";
+import { FullSeasonRecordObject, SeasonRecords } from "../../types";
 
 export const LastSeasonPage: FC = () => {
-  const { player: currPlayer, loading: loadingPlayer } = usePlayerParams(true);
-  const { lastSeasonRecords, players } = useAppContext();
+  const { player, loading: loadingPlayer } = usePlayerParams(true);
+  const { lastSeasonRecords, league } = useAppContext();
   const { confettiComponent, launchConfetti } = useConfetti();
-  const [player, setPlayer] = useState(currPlayer);
+
+  //number of seasons ago
+  const [numSeasonOnView, setNumSeasonOnView] = useState(1);
+  const [seasonOnView, setSeasonOnView] = useState<SeasonRecords | undefined>(
+    lastSeasonRecords
+  );
+  const [twoSeasonsAgoRecordsOnView, setTwoSeasonsAgoRecordsOnView] = useState<
+    SeasonRecords | undefined
+  >(undefined);
+  const [loading, setLoading] = useState(false);
+  const [allRecords, setAllRecords] = useState<FullSeasonRecordObject[]>([]);
+  useEffect(() => {
+    const target = allRecords.find(
+      (r) =>
+        r.seasonEndDate ===
+        getSeasonStart(getXMonthsAgo((numSeasonOnView - 1) * 3))
+    );
+    const prevTarget = allRecords.find(
+      (r) =>
+        r.seasonEndDate === getSeasonStart(getXMonthsAgo(numSeasonOnView * 3))
+    );
+    setSeasonOnView(target?.records);
+    setTwoSeasonsAgoRecordsOnView(prevTarget?.records);
+  }, [numSeasonOnView, allRecords]);
+
+  const navigate = useNavigate();
   const showLastSeasonTab = canSeeLastSeason(lastSeasonRecords, player?.id);
   const playerPlaced =
     player?.id &&
@@ -26,36 +54,53 @@ export const LastSeasonPage: FC = () => {
     lastSeasonRecords?.[player?.id]?.rank < 4;
   useEffect(() => {
     if (playerPlaced) launchConfetti();
-  }, [launchConfetti, playerPlaced]);
+  }, [playerPlaced]);
+
+  useEffect(() => {
+    const fetchPlayerData = async (leagueId: string) => {
+      setLoading(true);
+      const records = await getAllRecordsForLeague(leagueId);
+      setAllRecords(records ?? []);
+      setLoading(false);
+    };
+    if (league?.id) {
+      fetchPlayerData(league.id);
+    }
+  }, [league?.id]);
 
   return (
     <PageContainer loading={loadingPlayer} authedRoute>
       <Stack direction="column">
         <PlayerPicker
-          onChange={(pID: string) =>
-            setPlayer(players.find((p: Player) => p.id === pID))
-          }
+          onChange={(pID: string) => navigate(`/last-season/${pID ?? ""}`)}
           value={player}
         />
-        {showLastSeasonTab && player && lastSeasonRecords ? (
+        <Stack sx={{ px: 1 }}>
+          <SeasonPicker
+            seasonsAgo={numSeasonOnView}
+            onChange={setNumSeasonOnView}
+          />
+        </Stack>
+        {showLastSeasonTab && player && seasonOnView ? (
           <Stack
             direction="column"
             sx={{ width: "100%", height: "100%", p: 1, overflowY: "auto" }}
             spacing={2}
           >
             {playerPlaced && confettiComponent()}
-            <YourPosition player={player} />
+            <YourPosition player={player} records={seasonOnView} />
             {player && (
               <PlayerSeasonStats
-                rawStats={lastSeasonRecords[player.id]}
+                rawStats={seasonOnView[player.id]}
                 player={player}
               />
             )}
-            <RankingTable />
+            <RankingTable
+              lastSeasonRecords={seasonOnView}
+              twoSeasonsAgoRecords={twoSeasonsAgoRecordsOnView}
+            />
             <TopLocation
-              locationPerformance={
-                lastSeasonRecords[player.id]?.locationPerformance
-              }
+              locationPerformance={seasonOnView[player.id]?.locationPerformance}
             />
             <ScratchKing />
           </Stack>

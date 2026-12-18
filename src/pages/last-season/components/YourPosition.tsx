@@ -8,16 +8,16 @@ import {
 } from "../../stats-wrapped/wrappedUtils";
 import styled from "@emotion/styled";
 import { normalizePercentage, normalizeStat } from "../../../utils/statsUtils";
-import { Player } from "../../../types";
+import { Player, SeasonRecords } from "../../../types";
 import IosShareOutlinedIcon from "@mui/icons-material/IosShareOutlined";
 import { PlayerAvatar } from "../../../shared-components/PlayerAvatar";
 
-export const YourPosition: FC<{ player: Player | undefined }> = ({
-  player,
-}) => {
-  const { lastSeasonRecords } = useAppContext();
-  if (!player || !lastSeasonRecords) return <></>;
-  const rank = lastSeasonRecords[player.id]?.rank;
+export const YourPosition: FC<{
+  player: Player | undefined;
+  records: SeasonRecords | undefined;
+}> = ({ player, records }) => {
+  if (!player || !records) return <></>;
+  const rank = records[player.id]?.rank;
   const medal = getMedal(rank);
   return (
     <Card elevation={10} sx={{ flexShrink: 0 }}>
@@ -74,8 +74,7 @@ export const YourPosition: FC<{ player: Player | undefined }> = ({
               letterSpacing: 1.5,
             }}
           >
-            {normalizeStat(lastSeasonRecords[player.id]?.fantasyScore)} fantasy
-            points
+            {normalizeStat(records[player.id]?.fantasyScore)} fantasy points
           </Typography>
           <Stack
             direction="row"
@@ -86,27 +85,21 @@ export const YourPosition: FC<{ player: Player | undefined }> = ({
             }}
           >
             <Typography variant="overline" sx={{ fontSize: "12px" }}>
-              <i>{lastSeasonRecords[player.id]?.totalGames} games</i>
+              <i>{records[player.id]?.totalGames} games</i>
             </Typography>
             <Typography variant="overline" sx={{ fontSize: "12px" }}>
               <i>|</i>
             </Typography>
             <Typography variant="overline" sx={{ fontSize: "12px" }}>
               <i>
-                {normalizePercentage(
-                  lastSeasonRecords[player.id]?.winPercentage
-                )}{" "}
-                wins
+                {normalizePercentage(records[player.id]?.winPercentage)} wins
               </i>
             </Typography>
             <Typography variant="overline" sx={{ fontSize: "12px" }}>
               <i>|</i>
             </Typography>
             <Typography variant="overline" sx={{ fontSize: "12px" }}>
-              <i>
-                {normalizeStat(lastSeasonRecords[player.id]?.fantasyGameAvg)}{" "}
-                avg
-              </i>
+              <i>{normalizeStat(records[player.id]?.fantasyGameAvg)} avg</i>
             </Typography>
           </Stack>
         </Stack>

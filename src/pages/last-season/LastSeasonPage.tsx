@@ -102,18 +102,18 @@ export const LastSeasonPage: FC = () => {
                     player={player}
                   />
                 )}
-                <RankingTable
-                  records={seasonOnView}
-                  twoSeasonsAgoRecords={twoSeasonsAgoRecordsOnView}
-                />
                 <TopLocation
                   locationPerformance={
                     seasonOnView[player.id]?.locationPerformance
                   }
                 />
+                <RankingTable
+                  records={seasonOnView}
+                  twoSeasonsAgoRecords={twoSeasonsAgoRecordsOnView}
+                />
                 <ScratchKing records={seasonOnView} />
-                <Card sx={{ p: 1, width: "full" }}>
-                  <Typography variant="caption" sx={{ pb: 1 }}>
+                <Card sx={{ p: 2, h: "auto", flexShrink: 0 }}>
+                  <Typography sx={{ mb: 1 }}>
                     View as a different player:
                   </Typography>
                   <PlayerPicker

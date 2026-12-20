@@ -2,7 +2,7 @@ import { Card, Divider, IconButton, Stack, Typography } from "@mui/material";
 import { useAppContext } from "../context/AppContext";
 import { getPlayerFullName } from "../pages/players/utils/playerUtils";
 import { Player } from "../types";
-import { getXMonthsAgo } from "../utils/dateUtils";
+import { getSeasonStart, getXMonthsAgo } from "../utils/dateUtils";
 import KeyboardBackspaceIcon from "@mui/icons-material/KeyboardBackspace";
 import EastIcon from "@mui/icons-material/East";
 import { fireAnalyticsEvent } from "./hooks/analytics";
@@ -13,6 +13,7 @@ export const SeasonPicker: React.FC<{
 }> = ({ seasonsAgo, onChange }) => {
   const currSeasonDate = getXMonthsAgo(3 * 1);
   const selectedSeasonDate = getXMonthsAgo(3 * seasonsAgo);
+  const FIRST_SEASON_START = "2024-07-01T23:59:59.000Z";
 
   const formatSeasonString = (specificDate?: Date): string => {
     const date = specificDate ?? new Date();
@@ -32,6 +33,7 @@ export const SeasonPicker: React.FC<{
       >
         <IconButton
           size="large"
+          disabled={getSeasonStart(selectedSeasonDate) === FIRST_SEASON_START}
           onClick={() => {
             onChange(seasonsAgo + 1);
             fireAnalyticsEvent("LastSeason_Clicked_SeasonBack");

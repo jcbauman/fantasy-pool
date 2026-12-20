@@ -20,10 +20,7 @@ import { PlayerSeasonChart } from "./components/PlayerSeasonChart";
 
 export const LastSeasonPage: FC = () => {
   const { player, loading: loadingPlayer } = usePlayerParams(true);
-  const {
-    league,
-    authState: { user },
-  } = useAppContext();
+  const { league } = useAppContext();
   const { confettiComponent, launchConfetti } = useConfetti();
 
   //number of seasons ago

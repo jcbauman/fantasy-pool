@@ -81,19 +81,3 @@ export const addNewSeasonRecords = async (
     console.error("Unable to add records, missing permissions");
   }
 };
-
-export const updateExistingRecord = async (
-  resolvedRecord: Omit<FullSeasonRecordObject, "id">,
-  recordId: string,
-  onSuccess?: () => void,
-  onError?: () => void
-): Promise<void> => {
-  try {
-    const docRef = doc(db, "records", recordId);
-    await updateDoc(docRef, resolvedRecord);
-    onSuccess?.();
-  } catch (e) {
-    console.error("Unable to update record, missing permissions");
-    onError?.();
-  }
-};

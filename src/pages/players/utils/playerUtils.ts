@@ -262,28 +262,29 @@ export const getPlayerTrends = (
 };
 
 export const createRecordsForPlayers = async (
-  playerIds: string[],
+  players: Player[],
   scoringMatrix: Record<string, number>
 ): Promise<SeasonRecords | undefined> => {
   const games = await getAllGamesForLastSeason();
   if (!games || !games.length) return undefined;
   let records: SeasonRecords = {};
   let rankings: { playerId: string; fantasyScore: number }[] = [];
-  playerIds.forEach((playerId) => {
-    const stats = getStatsForPlayerGames(playerId, games, scoringMatrix);
+  players.forEach((player) => {
+    const stats = getStatsForPlayerGames(player.id, games, scoringMatrix);
     const locationPerformance = getBestAndWorstLocation(
       games,
-      playerId,
+      player.id,
       scoringMatrix
     );
     if (stats.totalGames > 0) {
-      records[playerId] = {
+      records[player.id] = {
         ...stats,
         locationPerformance,
+        profilePictureUrl: player.profilePictureUrl,
         rank: 1000, // Placeholder for rank, to be updated next
       };
       rankings.push({
-        playerId,
+        playerId: player.id,
         fantasyScore: stats.fantasyScore,
       });
     }

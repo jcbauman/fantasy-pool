@@ -1,4 +1,4 @@
-import { Stack, Typography } from "@mui/material";
+import { Badge, Card, Chip, Stack, Typography } from "@mui/material";
 import { FC, useEffect, useState } from "react";
 import { PageContainer } from "../../shared-components/PageContainer";
 import { useAppContext } from "../../context/AppContext";
@@ -16,6 +16,7 @@ import { SeasonPicker } from "../../shared-components/SeasonPicker";
 import { getSeasonStart, getXMonthsAgo } from "../../utils/dateUtils";
 import { getAllRecordsForLeague } from "../../backend/endpoints/records";
 import { FullSeasonRecordObject, SeasonRecords } from "../../types";
+import { PlayerSeasonChart } from "./components/PlayerSeasonChart";
 
 export const LastSeasonPage: FC = () => {
   const { player, loading: loadingPlayer } = usePlayerParams(true);
@@ -99,6 +100,16 @@ export const LastSeasonPage: FC = () => {
                 player={player}
               />
             )}
+            <Card sx={{ px: 1, py: 2 }}>
+              <Stack
+                direction="row"
+                sx={{ alignItems: "center", mb: 2, mx: 1, gap: 1 }}
+              >
+                <Typography>All time trends</Typography>
+                <Chip color="secondary" label="NEW" />
+              </Stack>
+              <PlayerSeasonChart seasons={allRecords} playerId={player.id} />
+            </Card>
             <RankingTable
               lastSeasonRecords={seasonOnView}
               twoSeasonsAgoRecords={twoSeasonsAgoRecordsOnView}

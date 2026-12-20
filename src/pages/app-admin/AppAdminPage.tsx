@@ -69,7 +69,7 @@ export const AppAdminPage: FC = () => {
             variant="outlined"
             onClick={async () => {
               const records = await createRecordsForPlayers(
-                players.map((p) => p.id),
+                players,
                 scoringMatrix
               );
               if (!records) {

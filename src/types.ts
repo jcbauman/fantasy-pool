@@ -118,6 +118,7 @@ export interface FullSeasonRecordObject {
 export interface SeasonRecords {
   [playerId: string]: StatsForPlayerGames & {
     rank: number;
+    profilePictureUrl?: string;
     locationPerformance?: LocationPerformance;
   };
 }

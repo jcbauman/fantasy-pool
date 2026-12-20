@@ -1,4 +1,4 @@
-import { Badge, Card, Chip, Stack, Typography } from "@mui/material";
+import { Badge, Card, Chip, Stack, Tab, Tabs, Typography } from "@mui/material";
 import { FC, useEffect, useState } from "react";
 import { PageContainer } from "../../shared-components/PageContainer";
 import { useAppContext } from "../../context/AppContext";
@@ -34,6 +34,7 @@ export const LastSeasonPage: FC = () => {
   const [twoSeasonsAgoRecordsOnView, setTwoSeasonsAgoRecordsOnView] = useState<
     SeasonRecords | undefined
   >(undefined);
+  const [currTab, setCurrTab] = useState(0);
   const [loading, setLoading] = useState(false);
   const [allRecords, setAllRecords] = useState<FullSeasonRecordObject[]>([]);
   useEffect(() => {
@@ -74,61 +75,76 @@ export const LastSeasonPage: FC = () => {
   return (
     <PageContainer loading={loadingPlayer} authedRoute>
       <Stack direction="column">
-        <Stack sx={{ px: 1, gap: 1 }}>
-          {confettiComponent()}
-          {user?.isAppAdmin && (
-            <PlayerPicker
-              onChange={(pID: string) => navigate(`/last-season/${pID ?? ""}`)}
-              value={player}
-            />
-          )}
-          <SeasonPicker
-            seasonsAgo={numSeasonOnView}
-            onChange={setNumSeasonOnView}
-          />
-        </Stack>
-        {showLastSeasonTab && player && seasonOnView ? (
-          <Stack
-            direction="column"
-            sx={{ width: "100%", height: "100%", p: 1, overflowY: "auto" }}
-            spacing={2}
-          >
-            <YourPosition player={player} records={seasonOnView} />
-            {player && (
-              <PlayerSeasonStats
-                rawStats={seasonOnView[player.id]}
-                player={player}
+        <Tabs
+          sx={{ width: "100%", mb: 2 }}
+          value={currTab}
+          onChange={(_e, newValue) => setCurrTab(newValue)}
+        >
+          <Tab label="By season" value={0} sx={{ flex: 1 }} />
+          <Tab label="All time" value={1} sx={{ flex: 1 }} />
+        </Tabs>
+        {currTab === 0 ? (
+          <Stack direction="column">
+            <Stack sx={{ px: 1, gap: 1 }}>
+              {confettiComponent()}
+              {user?.isAppAdmin && (
+                <PlayerPicker
+                  onChange={(pID: string) =>
+                    navigate(`/last-season/${pID ?? ""}`)
+                  }
+                  value={player}
+                />
+              )}
+              <SeasonPicker
+                seasonsAgo={numSeasonOnView}
+                onChange={setNumSeasonOnView}
               />
-            )}
-            <Card sx={{ px: 1, py: 2 }}>
+            </Stack>
+            {showLastSeasonTab && player && seasonOnView ? (
               <Stack
-                direction="row"
-                sx={{ alignItems: "center", mb: 2, mx: 1, gap: 1 }}
+                direction="column"
+                sx={{ width: "100%", height: "100%", p: 1, overflowY: "auto" }}
+                spacing={2}
               >
-                <Typography>All time trends</Typography>
-                <Chip color="secondary" label="NEW" />
+                <YourPosition player={player} records={seasonOnView} />
+                {player && (
+                  <PlayerSeasonStats
+                    rawStats={seasonOnView[player.id]}
+                    player={player}
+                  />
+                )}
+                <RankingTable
+                  lastSeasonRecords={seasonOnView}
+                  twoSeasonsAgoRecords={twoSeasonsAgoRecordsOnView}
+                />
+                <TopLocation
+                  locationPerformance={
+                    seasonOnView[player.id]?.locationPerformance
+                  }
+                />
+                <ScratchKing />
               </Stack>
-              <PlayerSeasonChart seasons={allRecords} playerId={player.id} />
-            </Card>
-            <RankingTable
-              lastSeasonRecords={seasonOnView}
-              twoSeasonsAgoRecords={twoSeasonsAgoRecordsOnView}
-            />
-            <TopLocation
-              locationPerformance={seasonOnView[player.id]?.locationPerformance}
-            />
-            <ScratchKing />
+            ) : (
+              <Stack
+                sx={{
+                  height: "100%",
+                  alignItems: "center",
+                  justifyContent: "center",
+                  mt: 2,
+                }}
+              >
+                <Typography>No games to show from this season</Typography>
+              </Stack>
+            )}
           </Stack>
         ) : (
-          <Stack
-            sx={{
-              height: "100%",
-              alignItems: "center",
-              justifyContent: "center",
-              mt: 2,
-            }}
-          >
-            <Typography>No games to show from this season</Typography>
+          <Stack direction="column" sx={{ p: 1 }}>
+            <Stack direction="column" sx={{ p: 1, mb: 1 }}>
+              <Typography variant="caption">
+                Compare stat performance between players over time
+              </Typography>
+            </Stack>
+            <PlayerSeasonChart seasons={allRecords} playerId={player?.id} />
           </Stack>
         )}
       </Stack>

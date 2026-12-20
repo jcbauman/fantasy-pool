@@ -27,15 +27,15 @@ import { getPlayerFullName } from "../../players/utils/playerUtils";
 
 interface PlayerSeasonChartProps {
   seasons: FullSeasonRecordObject[];
-  playerId: string;
+  playerId?: string;
 }
 
 const COLORS = ["#ebb604", "#cc1301", "#0c1a7d", "#02694b", "#770504"];
-const DISALLOWED_AVG = ["rank", "winPercentage", "totalSessions"];
+const DISALLOWED_AVG = ["rank", "winPercentage", "totalSessions", "totalGames"];
 
 export const PlayerSeasonChart = ({
   seasons,
-  playerId,
+  playerId = "",
 }: PlayerSeasonChartProps) => {
   const { players: allPlayers } = useAppContext();
   const [statKey, setStatKey] =
@@ -171,7 +171,6 @@ export const PlayerSeasonChart = ({
           margin={{ top: 10, right: 15, left: -15, bottom: 10 }}
         >
           <CartesianGrid strokeDasharray="3 3" />
-
           <XAxis
             dataKey="seasonEndDate"
             tickFormatter={formatDate}
@@ -180,7 +179,6 @@ export const PlayerSeasonChart = ({
             axisLine={{ stroke: "#666" }}
             tickLine={{ stroke: "#666" }}
           />
-
           <YAxis
             tick={{ fontSize: 11, fill: "#fff" }}
             width={45}
@@ -188,26 +186,70 @@ export const PlayerSeasonChart = ({
             axisLine={{ stroke: "#666" }}
             tickLine={{ stroke: "#666" }}
           />
-
           <Tooltip
-            labelFormatter={(label) => formatDate(String(label))}
-            formatter={(value, name) => [
-              normalizeStat(Number(value ?? 0)),
-              String(name),
-            ]}
-            contentStyle={{
-              backgroundColor: "#111",
-              border: "1px solid #333",
-              borderRadius: "8px",
-              color: "#fff",
-              padding: "10px 14px",
-            }}
-            labelStyle={{
-              color: "#aaa",
-              marginBottom: "4px",
-            }}
-            itemStyle={{
-              color: "#fff",
+            content={({ active, payload, label }) => {
+              if (!active || !payload?.length) return null;
+
+              const sortedPlayers = [...payload]
+                .filter((entry) => entry.value != null)
+                .sort((a, b) => Number(b.value) - Number(a.value));
+
+              return (
+                <div
+                  style={{
+                    backgroundColor: "#111",
+                    border: "1px solid #333",
+                    borderRadius: "8px",
+                    padding: "10px 14px",
+                    color: "#fff",
+                    minWidth: "140px",
+                  }}
+                >
+                  <div
+                    style={{
+                      color: "#aaa",
+                      marginBottom: "8px",
+                      fontSize: "12px",
+                    }}
+                  >
+                    {formatDate(String(label))}
+                  </div>
+
+                  {sortedPlayers.map((entry) => (
+                    <div
+                      key={entry.dataKey}
+                      style={{
+                        display: "flex",
+                        alignItems: "center",
+                        justifyContent: "space-between",
+                        gap: "16px",
+                        marginTop: "5px",
+                        fontSize: "13px",
+                      }}
+                    >
+                      <div
+                        style={{
+                          display: "flex",
+                          alignItems: "center",
+                          gap: "7px",
+                        }}
+                      >
+                        <span
+                          style={{
+                            width: "8px",
+                            height: "8px",
+                            borderRadius: "50%",
+                            backgroundColor: entry.color,
+                            flexShrink: 0,
+                          }}
+                        />
+                        <span>{String(entry.name)}</span>
+                      </div>
+                      <strong>{normalizeStat(Number(entry.value))}</strong>
+                    </div>
+                  ))}
+                </div>
+              );
             }}
             cursor={{ stroke: "#888", strokeDasharray: "3 3" }}
           />

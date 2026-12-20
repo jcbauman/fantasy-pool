@@ -38,7 +38,7 @@ export const OverviewComponent: FC = () => {
   const isLeagueAdmin = league?.leagueManagerId === user?.id;
   const seasonString = formatSeasonString(undefined, true);
   const NEW_SEASON_STORAGE_KEY = seasonString;
-  const LAST_SEASON_STORAGE_KEY = `${seasonString}-last-season`;
+  const LAST_SEASON_STORAGE_KEY = `${seasonString}-last-season-history`;
   const LATEST_RULE_STORAGE_KEY = "rule-july-25-25";
   const hasClickedWrapped = Boolean(localStorage.getItem(WRAPPED_STORAGE_KEY));
   const canAccessWrapped = joinedInTimeFor2024Wrapped(player?.joinDate);

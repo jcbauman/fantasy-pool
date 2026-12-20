@@ -82,7 +82,11 @@ export const PlayerSeasonChart = ({
     });
 
   const formatStatName = (key: string) =>
-    key.replace(/([A-Z])/g, " $1").replace(/^./, (char) => char.toUpperCase());
+    key
+      .replace(/([a-z])([A-Z])/g, "$1 $2")
+      .replace(/([A-Za-z])([0-9])/g, "$1 $2")
+      .replace(/([0-9])([A-Za-z])/g, "$1 $2")
+      .replace(/^./, (char) => char.toUpperCase());
 
   if (!playerSeasons.length) {
     return <div>No season data available.</div>;

@@ -10,52 +10,69 @@ import {
 import { FullSeasonRecordObject, StatsForPlayerGames } from "../../../types";
 import { normalizeStat } from "../../../utils/statsUtils";
 import {
+  Autocomplete,
   FormControl,
   InputLabel,
   MenuItem,
   Select,
   Stack,
+  TextField,
   ToggleButton,
   ToggleButtonGroup,
 } from "@mui/material";
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { fireAnalyticsEvent } from "../../../shared-components/hooks/analytics";
+import { useAppContext } from "../../../context/AppContext";
+import { getPlayerFullName } from "../../players/utils/playerUtils";
 
 interface PlayerSeasonChartProps {
   seasons: FullSeasonRecordObject[];
   playerId: string;
 }
 
-const COLORS = ["#8884d8", "#82ca9d", "#ff7300"];
+const COLORS = ["#ebb604", "#cc1301", "#0c1a7d", "#02694b", "#770504"];
 const DISALLOWED_AVG = ["rank", "winPercentage", "totalSessions"];
 
 export const PlayerSeasonChart = ({
   seasons,
   playerId,
 }: PlayerSeasonChartProps) => {
+  const { players: allPlayers } = useAppContext();
   const [statKey, setStatKey] =
     useState<keyof StatsForPlayerGames>("fantasyScore");
   const [trendType, setTrendType] = useState(0);
+  const [selectedPlayerIds, setSelectedPlayerIds] = useState([playerId]);
   useEffect(() => {
     if (DISALLOWED_AVG.includes(statKey)) {
       setTrendType(0);
     }
   }, [statKey]);
-  const playerSeasons = seasons
-    .filter((season) => season.records[playerId])
-    .map((season) => ({
-      seasonEndDate: season.seasonEndDate,
-      value:
-        trendType === 0
-          ? season.records[playerId][statKey]
-          : Number(season.records[playerId][statKey]) /
-            season.records[playerId]["totalGames"],
-    }))
-    .sort(
-      (a, b) =>
-        new Date(a.seasonEndDate).getTime() -
-        new Date(b.seasonEndDate).getTime()
-    );
+
+  const playerSeasons = useMemo(
+    () =>
+      [...seasons]
+        .sort(
+          (a, b) =>
+            new Date(a.seasonEndDate).getTime() -
+            new Date(b.seasonEndDate).getTime()
+        )
+        .map((season) => {
+          const result: Record<string, string | number | undefined> = {
+            seasonEndDate: season.seasonEndDate,
+          };
+
+          selectedPlayerIds.forEach((playerId) => {
+            result[playerId] =
+              trendType === 0
+                ? season.records[playerId]?.[statKey]
+                : Number(season.records[playerId]?.[statKey] ?? 0) /
+                  Number(season.records[playerId]?.["totalGames"] ?? 1);
+          });
+
+          return result;
+        }),
+    [seasons, selectedPlayerIds, statKey, trendType]
+  );
 
   const formatDate = (date: string) =>
     new Date(date).toLocaleDateString(undefined, {
@@ -79,8 +96,33 @@ export const PlayerSeasonChart = ({
         .map((key) => key)
     : [];
 
+  const playerOptionIds = allPlayers
+    .sort((a, b) => a.firstName.localeCompare(b.firstName))
+    .map((p) => p.id);
+
   return (
     <div style={{ width: "100%", minWidth: 0 }}>
+      <Autocomplete
+        sx={{ px: 1, mb: 2 }}
+        multiple
+        value={selectedPlayerIds}
+        id="playerids-outlined"
+        options={playerOptionIds}
+        getOptionLabel={(option) =>
+          getPlayerFullName(allPlayers.find((p) => p.id === option))
+        }
+        filterSelectedOptions
+        onChange={(_event, newValue) => {
+          setSelectedPlayerIds(newValue);
+        }}
+        renderInput={(params) => (
+          <TextField
+            {...params}
+            label="Player(s)"
+            placeholder="Select more players"
+          />
+        )}
+      />
       <Stack direction="row" sx={{ gap: 2, px: 1, mb: 1 }}>
         <FormControl fullWidth>
           <InputLabel id="stat-select-label">Stat</InputLabel>
@@ -149,9 +191,9 @@ export const PlayerSeasonChart = ({
 
           <Tooltip
             labelFormatter={(label) => formatDate(String(label))}
-            formatter={(value) => [
+            formatter={(value, name) => [
               normalizeStat(Number(value ?? 0)),
-              formatStatName(String(statKey)),
+              String(name),
             ]}
             contentStyle={{
               backgroundColor: "#111",
@@ -170,18 +212,24 @@ export const PlayerSeasonChart = ({
             cursor={{ stroke: "#888", strokeDasharray: "3 3" }}
           />
 
-          <Line
-            type="monotone"
-            dataKey="value"
-            stroke={COLORS[Math.floor(Math.random() * COLORS.length)]}
-            strokeWidth={2.5}
-            dot={{ r: 4 }}
-            activeDot={{ r: 7 }}
-            connectNulls
-            isAnimationActive={true}
-            animationDuration={800}
-            animationEasing="ease-in-out"
-          />
+          {selectedPlayerIds.map((playerId, index) => (
+            <Line
+              key={playerId}
+              type="monotone"
+              dataKey={playerId}
+              name={getPlayerFullName(
+                allPlayers.find((p) => p.id === playerId)
+              )}
+              stroke={COLORS[index % COLORS.length]}
+              strokeWidth={2.5}
+              dot={{ r: 3 }}
+              activeDot={{ r: 6 }}
+              connectNulls
+              isAnimationActive
+              animationDuration={800}
+              animationEasing="ease-in-out"
+            />
+          ))}
         </LineChart>
       </ResponsiveContainer>
     </div>

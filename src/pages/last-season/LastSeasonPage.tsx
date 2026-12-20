@@ -1,4 +1,4 @@
-import { Badge, Card, Chip, Stack, Tab, Tabs, Typography } from "@mui/material";
+import { Stack, Tab, Tabs, Typography } from "@mui/material";
 import { FC, useEffect, useState } from "react";
 import { PageContainer } from "../../shared-components/PageContainer";
 import { useAppContext } from "../../context/AppContext";
@@ -35,7 +35,7 @@ export const LastSeasonPage: FC = () => {
     SeasonRecords | undefined
   >(undefined);
   const [currTab, setCurrTab] = useState(0);
-  const [loading, setLoading] = useState(false);
+  const [loadingRecords, setLoadingRecords] = useState(false);
   const [allRecords, setAllRecords] = useState<FullSeasonRecordObject[]>([]);
   useEffect(() => {
     const target = allRecords.find(
@@ -62,10 +62,10 @@ export const LastSeasonPage: FC = () => {
 
   useEffect(() => {
     const fetchPlayerData = async (leagueId: string) => {
-      setLoading(true);
+      setLoadingRecords(true);
       const records = await getAllRecordsForLeague(leagueId);
       setAllRecords(records ?? []);
-      setLoading(false);
+      setLoadingRecords(false);
     };
     if (league?.id) {
       fetchPlayerData(league.id);
@@ -73,7 +73,7 @@ export const LastSeasonPage: FC = () => {
   }, [league?.id]);
 
   return (
-    <PageContainer loading={loadingPlayer} authedRoute>
+    <PageContainer loading={loadingPlayer || loadingRecords} authedRoute>
       <Stack direction="column">
         <Tabs
           sx={{ width: "100%", mb: 2 }}
@@ -86,15 +86,7 @@ export const LastSeasonPage: FC = () => {
         {currTab === 0 ? (
           <Stack direction="column">
             <Stack sx={{ px: 1, gap: 1 }}>
-              {confettiComponent()}
-              {user?.isAppAdmin && (
-                <PlayerPicker
-                  onChange={(pID: string) =>
-                    navigate(`/last-season/${pID ?? ""}`)
-                  }
-                  value={player}
-                />
-              )}
+              <Stack sx={{ h: 0 }}>{confettiComponent()}</Stack>
               <SeasonPicker
                 seasonsAgo={numSeasonOnView}
                 onChange={setNumSeasonOnView}
@@ -123,6 +115,14 @@ export const LastSeasonPage: FC = () => {
                   }
                 />
                 <ScratchKing />
+                {user?.isAppAdmin && (
+                  <PlayerPicker
+                    onChange={(pID: string) =>
+                      navigate(`/last-season/${pID ?? ""}`)
+                    }
+                    value={player}
+                  />
+                )}
               </Stack>
             ) : (
               <Stack
@@ -141,7 +141,8 @@ export const LastSeasonPage: FC = () => {
           <Stack direction="column" sx={{ p: 1 }}>
             <Stack direction="column" sx={{ p: 1, mb: 1 }}>
               <Typography variant="caption">
-                Compare stat performance between players over time
+                View your performance over time for individual stats, and
+                compare to other players in your league.
               </Typography>
             </Stack>
             <PlayerSeasonChart seasons={allRecords} playerId={player?.id} />

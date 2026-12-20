@@ -8,7 +8,7 @@ import {
   Tooltip,
 } from "recharts";
 import { FullSeasonRecordObject, StatsForPlayerGames } from "../../../types";
-import { normalizeStat } from "../../../utils/statsUtils";
+import { normalizePercentage, normalizeStat } from "../../../utils/statsUtils";
 import {
   Autocomplete,
   FormControl,
@@ -32,6 +32,7 @@ interface PlayerSeasonChartProps {
 
 const COLORS = ["#ebb604", "#cc1301", "#0c1a7d", "#02694b", "#770504"];
 const DISALLOWED_AVG = ["rank", "winPercentage", "totalSessions", "totalGames"];
+const FLIP_Y_AXIS = ["rank"];
 
 export const PlayerSeasonChart = ({
   seasons,
@@ -99,6 +100,16 @@ export const PlayerSeasonChart = ({
   const playerOptionIds = allPlayers
     .sort((a, b) => a.firstName.localeCompare(b.firstName))
     .map((p) => p.id);
+
+  const normalizeStatItem = (value: number) => {
+    if (statKey === "winPercentage") {
+      return normalizePercentage(value);
+    }
+    if (statKey === "fantasyGameAvg") {
+      return normalizeStat(value);
+    }
+    return trendType === 0 ? value : normalizeStat(value);
+  };
 
   return (
     <div style={{ width: "100%", minWidth: 0 }}>
@@ -185,14 +196,18 @@ export const PlayerSeasonChart = ({
             domain={["auto", "auto"]}
             axisLine={{ stroke: "#666" }}
             tickLine={{ stroke: "#666" }}
+            reversed={FLIP_Y_AXIS.includes(statKey)}
           />
           <Tooltip
             content={({ active, payload, label }) => {
               if (!active || !payload?.length) return null;
-
               const sortedPlayers = [...payload]
                 .filter((entry) => entry.value != null)
-                .sort((a, b) => Number(b.value) - Number(a.value));
+                .sort((a, b) =>
+                  FLIP_Y_AXIS.includes(statKey)
+                    ? Number(a.value) - Number(b.value)
+                    : Number(b.value) - Number(a.value)
+                );
 
               return (
                 <div
@@ -214,7 +229,6 @@ export const PlayerSeasonChart = ({
                   >
                     {formatDate(String(label))}
                   </div>
-
                   {sortedPlayers.map((entry) => (
                     <div
                       key={entry.dataKey}
@@ -245,7 +259,7 @@ export const PlayerSeasonChart = ({
                         />
                         <span>{String(entry.name)}</span>
                       </div>
-                      <strong>{normalizeStat(Number(entry.value))}</strong>
+                      <strong>{normalizeStatItem(Number(entry.value))}</strong>
                     </div>
                   ))}
                 </div>
@@ -253,7 +267,6 @@ export const PlayerSeasonChart = ({
             }}
             cursor={{ stroke: "#888", strokeDasharray: "3 3" }}
           />
-
           {selectedPlayerIds.map((playerId, index) => (
             <Line
               key={playerId}

@@ -2,13 +2,13 @@ import { Card, Slide, Stack, Typography } from "@mui/material";
 import React, { useRef, useState, useEffect } from "react";
 import { useAppContext } from "../../../context/AppContext";
 import { getPlayerWithMostScratches } from "../hooks/utils";
+import { SeasonRecords } from "../../../types";
 
-export const ScratchKing: React.FC = () => {
-  const { lastSeasonRecords, players } = useAppContext();
-  const { scratcher, count } = getPlayerWithMostScratches(
-    lastSeasonRecords,
-    players
-  );
+export const ScratchKing: React.FC<{ records: SeasonRecords }> = ({
+  records,
+}) => {
+  const { players } = useAppContext();
+  const { scratcher, count } = getPlayerWithMostScratches(records, players);
   const containerRef = useRef<HTMLDivElement | null>(null);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const [revealed, setRevealed] = useState(false);
@@ -108,7 +108,11 @@ export const ScratchKing: React.FC = () => {
           }}
         >
           <img
-            src={scratcher?.profilePictureUrl ?? ""}
+            src={
+              records?.[scratcher?.id ?? ""]?.profilePictureUrl ??
+              scratcher?.profilePictureUrl ??
+              ""
+            }
             alt="Scratchable content"
             style={{
               width: "100%",
@@ -183,9 +187,7 @@ export const ScratchKing: React.FC = () => {
                   textShadow: "2px 2px 4px rgba(0, 0, 0, 0.7)",
                 }}
               >
-                in{" "}
-                {lastSeasonRecords?.[scratcher?.id ?? ""]?.totalGames ?? "all"}{" "}
-                games
+                in {records?.[scratcher?.id ?? ""]?.totalGames ?? "all"} games
               </Typography>
             </Stack>
           </Slide>

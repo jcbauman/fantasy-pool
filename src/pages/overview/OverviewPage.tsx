@@ -23,7 +23,6 @@ import SettingsOutlinedIcon from "@mui/icons-material/SettingsOutlined";
 import AdminPanelSettingsOutlinedIcon from "@mui/icons-material/AdminPanelSettingsOutlined";
 import { formatSeasonString } from "../../utils/dateUtils";
 import { CalendarMonthOutlined } from "@mui/icons-material";
-import { canSeeLastSeason } from "../../utils/gameUtils";
 import { LocationUpdateSuggestion } from "../profile/components/LocationUpdateSuggestion";
 import FmdGoodOutlinedIcon from "@mui/icons-material/FmdGoodOutlined";
 
@@ -32,7 +31,6 @@ const WRAPPED_STORAGE_KEY = "2024_wrapped_storage_keyyy";
 export const OverviewComponent: FC = () => {
   const {
     league,
-    lastSeasonRecords,
     authState: { player, user },
     notificationBadgesState,
     initialLoading,
@@ -57,7 +55,6 @@ export const OverviewComponent: FC = () => {
   const [showNewSeasonDialog, setShowNewSeasonDialog] = useState(
     !hasSeenNewSeasonDialog
   );
-  const showLastSeasonTab = canSeeLastSeason(lastSeasonRecords, player?.id);
 
   return (
     <PageContainer authedRoute loading={initialLoading}>
@@ -162,29 +159,27 @@ export const OverviewComponent: FC = () => {
                 <ListItemText primary="Locations" />
               </ListItemButton>
             </ListItem>
-            {showLastSeasonTab && <Divider component="li" />}
-            {showLastSeasonTab && (
-              <ListItem disablePadding>
-                <ListItemButton
-                  to={`/last-season/${player?.id ?? ""}`}
-                  component={RouterLink}
-                  onClick={() =>
-                    localStorage.setItem(LAST_SEASON_STORAGE_KEY, "true")
-                  }
-                >
-                  <ListItemIcon>
-                    <Badge
-                      variant="dot"
-                      invisible={hasSeenLastSeasonDialog}
-                      color="info"
-                    >
-                      <CalendarMonthOutlined />
-                    </Badge>
-                  </ListItemIcon>
-                  <ListItemText primary="League history" />
-                </ListItemButton>
-              </ListItem>
-            )}
+            <Divider component="li" />
+            <ListItem disablePadding>
+              <ListItemButton
+                to={`/last-season/${player?.id ?? ""}`}
+                component={RouterLink}
+                onClick={() =>
+                  localStorage.setItem(LAST_SEASON_STORAGE_KEY, "true")
+                }
+              >
+                <ListItemIcon>
+                  <Badge
+                    variant="dot"
+                    invisible={hasSeenLastSeasonDialog}
+                    color="info"
+                  >
+                    <CalendarMonthOutlined />
+                  </Badge>
+                </ListItemIcon>
+                <ListItemText primary="League history" />
+              </ListItemButton>
+            </ListItem>
             <Divider component="li" />
             <ListItem disablePadding>
               <ListItemButton

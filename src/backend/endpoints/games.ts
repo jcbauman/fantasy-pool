@@ -137,13 +137,15 @@ export const getGamesForPlayerAfterDate = async (
   }
 };
 
-export const getAllGamesForLastSeason = async (): Promise<
-  Game[] | undefined
-> => {
+export const getAllGamesForSeason = async (
+  seasonsAgo: number
+): Promise<Game[] | undefined> => {
   const startDate = Timestamp.fromDate(
-    new Date(getSeasonStart(getXMonthsAgo(3)))
+    new Date(getSeasonStart(getXMonthsAgo(3 * seasonsAgo)))
   );
-  const endDate = Timestamp.fromDate(new Date(getSeasonStart()));
+  const endDate = Timestamp.fromDate(
+    new Date(getSeasonStart(getXMonthsAgo(3 * (seasonsAgo - 1))))
+  );
 
   const q = query(
     GAMES_COLLECTION,

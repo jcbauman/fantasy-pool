@@ -35,6 +35,7 @@ export const YourPosition: FC<{
             player={player}
             typographyProps={{ variant: "h4" }}
             sx={{ width: "100px", height: "100px" }}
+            profilePicOverride={records[player.id]?.profilePictureUrl}
           />
         </LargeBadge>
         <Stack direction="column" sx={{ width: "100%", ml: 2 }}>

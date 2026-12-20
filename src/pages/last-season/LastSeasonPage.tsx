@@ -1,4 +1,4 @@
-import { Stack, Tab, Tabs, Typography } from "@mui/material";
+import { Card, Stack, Tab, Tabs, Typography } from "@mui/material";
 import { FC, useEffect, useState } from "react";
 import { PageContainer } from "../../shared-components/PageContainer";
 import { useAppContext } from "../../context/AppContext";
@@ -81,7 +81,7 @@ export const LastSeasonPage: FC = () => {
           onChange={(_e, newValue) => setCurrTab(newValue)}
         >
           <Tab label="By season" value={0} sx={{ flex: 1 }} />
-          <Tab label="All time" value={1} sx={{ flex: 1 }} />
+          <Tab label="All-time" value={1} sx={{ flex: 1 }} />
         </Tabs>
         {currTab === 0 ? (
           <Stack direction="column">
@@ -106,7 +106,7 @@ export const LastSeasonPage: FC = () => {
                   />
                 )}
                 <RankingTable
-                  lastSeasonRecords={seasonOnView}
+                  records={seasonOnView}
                   twoSeasonsAgoRecords={twoSeasonsAgoRecordsOnView}
                 />
                 <TopLocation
@@ -114,31 +114,53 @@ export const LastSeasonPage: FC = () => {
                     seasonOnView[player.id]?.locationPerformance
                   }
                 />
-                <ScratchKing />
-                {user?.isAppAdmin && (
+                <ScratchKing records={seasonOnView} />
+                <Card sx={{ p: 1, width: "full" }}>
+                  <Typography variant="caption" sx={{ pb: 1 }}>
+                    View as a different player:
+                  </Typography>
                   <PlayerPicker
                     onChange={(pID: string) =>
                       navigate(`/last-season/${pID ?? ""}`)
                     }
                     value={player}
                   />
-                )}
+                </Card>
               </Stack>
             ) : (
               <Stack
                 sx={{
                   height: "100%",
+                  width: "100%",
                   alignItems: "center",
                   justifyContent: "center",
                   mt: 2,
+                  gap: 2,
+                  px: 1,
                 }}
               >
-                <Typography>No games to show from this season</Typography>
+                <Typography>
+                  No games to show for this player from this season
+                </Typography>
+                <Card sx={{ p: 1, width: "100%", flexShrink: 0 }}>
+                  <Typography variant="caption" sx={{ mb: 2 }}>
+                    View stats of a different player:
+                  </Typography>
+                  <PlayerPicker
+                    onChange={(pID: string) =>
+                      navigate(`/last-season/${pID ?? ""}`)
+                    }
+                    value={player}
+                  />
+                </Card>
               </Stack>
             )}
           </Stack>
         ) : (
           <Stack direction="column" sx={{ p: 1 }}>
+            <Typography sx={{ px: 1, textDecoration: "italic" }}>
+              All-time stats visualizer
+            </Typography>
             <Stack direction="column" sx={{ p: 1, mb: 1 }}>
               <Typography variant="caption">
                 View your performance over time for individual stats, and

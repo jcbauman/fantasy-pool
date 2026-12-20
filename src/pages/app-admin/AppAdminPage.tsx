@@ -1,4 +1,4 @@
-import { FC } from "react";
+import { FC, useState } from "react";
 import { PageContainer } from "../../shared-components/PageContainer";
 import { Button, Card, Stack } from "@mui/material";
 import { useNavigate } from "react-router-dom";
@@ -22,6 +22,8 @@ import { clearGame } from "../../redux/gameSlice";
 import { Clear } from "@mui/icons-material";
 import { useDispatch } from "react-redux";
 import { Timestamp } from "firebase/firestore";
+import { SeasonPicker } from "../../shared-components/SeasonPicker";
+import { copyToClipboard } from "../stats-wrapped/wrappedUtils";
 
 export const AppAdminPage: FC = () => {
   const {
@@ -33,11 +35,13 @@ export const AppAdminPage: FC = () => {
   } = useAppContext();
   const dispatch = useDispatch();
   const navigate = useNavigate();
+  const [numSeasonOnView, setNumSeasonOnView] = useState(1);
   if (!user || !user.isAppAdmin) {
     navigate("/profile");
   }
   const message = `You have been invited to join my Fantasy Pool league. Get started at https://www.fantasy-pool.com/#/sign-in?leagueInvite=${process.env.REACT_APP_LEAGUE_PASSWORD}`;
   const smsUrl = `sms:?body=${message}`;
+
   return (
     <PageContainer authedRoute>
       <Stack direction="column" spacing={3} sx={{ p: 2 }}>
@@ -63,6 +67,10 @@ export const AppAdminPage: FC = () => {
           </Button>
         </Card>
         <Card sx={{ p: 2 }}>
+          <SeasonPicker
+            seasonsAgo={numSeasonOnView}
+            onChange={setNumSeasonOnView}
+          />
           <Button
             startIcon={<QueryStatsIcon />}
             fullWidth
@@ -70,27 +78,35 @@ export const AppAdminPage: FC = () => {
             onClick={async () => {
               const records = await createRecordsForPlayers(
                 players,
-                scoringMatrix
+                scoringMatrix,
+                numSeasonOnView
               );
               if (!records) {
                 sendErrorNotification("No records to save");
                 return;
               }
+              const seasonEndDate = getSeasonStart(
+                getXMonthsAgo((numSeasonOnView - 1) * 3)
+              );
               const resolvedRecords = {
                 records,
                 leagueId: league?.id ?? "",
-                seasonEndDate: getSeasonStart(),
+                seasonEndDate,
                 createdAt: Timestamp.fromDate(new Date()),
               };
               const newId = await addNewSeasonRecords(resolvedRecords);
               if (newId) {
-                sendSuccessNotification("Successfully added new record");
+                console.log(newId);
+                copyToClipboard(newId);
+                sendSuccessNotification(
+                  `Successfully added new record ending on ${seasonEndDate}, ID copied to clipboard`
+                );
               } else {
                 sendErrorNotification("Failed to add new record");
               }
             }}
           >
-            Calculate {getSeasonString(getXMonthsAgo(3))} season
+            Calculate season records
           </Button>
         </Card>
         <Card sx={{ p: 2 }}>

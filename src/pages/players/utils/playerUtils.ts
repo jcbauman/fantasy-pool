@@ -1,4 +1,4 @@
-import { getAllGamesForLastSeason } from "../../../backend/endpoints/games";
+import { getAllGamesForSeason } from "../../../backend/endpoints/games";
 import {
   Game,
   GameStat,
@@ -263,9 +263,10 @@ export const getPlayerTrends = (
 
 export const createRecordsForPlayers = async (
   players: Player[],
-  scoringMatrix: Record<string, number>
+  scoringMatrix: Record<string, number>,
+  seasonsAgo: number
 ): Promise<SeasonRecords | undefined> => {
-  const games = await getAllGamesForLastSeason();
+  const games = await getAllGamesForSeason(seasonsAgo);
   if (!games || !games.length) return undefined;
   let records: SeasonRecords = {};
   let rankings: { playerId: string; fantasyScore: number }[] = [];

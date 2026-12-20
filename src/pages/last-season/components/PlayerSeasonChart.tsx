@@ -88,14 +88,26 @@ export const PlayerSeasonChart = ({
     return <div>No season data available.</div>;
   }
 
-  const statOptions: string[] = seasons[0]
-    ? Object.keys(seasons[0]?.records[playerId])
-        .filter(
-          (key) =>
-            !["playerId", "fantasyGameAvg", "locationPerformance"].includes(key)
-        )
-        .map((key) => key)
-    : [];
+  const statOptions = [
+    "fantasyScore",
+    "winPercentage",
+    "rank",
+    "totalWins",
+    "totalGames",
+    "totalSessions",
+    "winsBy8BallSink",
+    "winsByOpponentScratch",
+    "lossesBy8BallSink",
+    "lossesByScratch",
+    "skillShots",
+    "threeBallsPocketedInRow",
+    "fourBallsPocketedInRow",
+    "fiveBallsPocketedInRow",
+    "sixBallsPocketedInRow",
+    "sevenBallsPocketedInRow",
+    "runTheTable",
+    "scratches",
+  ];
 
   const playerOptionIds = allPlayers
     .sort((a, b) => a.firstName.localeCompare(b.firstName))
@@ -105,7 +117,7 @@ export const PlayerSeasonChart = ({
     if (statKey === "winPercentage") {
       return normalizePercentage(value);
     }
-    if (statKey === "fantasyGameAvg") {
+    if (statKey === "fantasyScore") {
       return normalizeStat(value);
     }
     return trendType === 0 ? value : normalizeStat(value);

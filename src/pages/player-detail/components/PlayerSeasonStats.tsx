@@ -1,5 +1,11 @@
 import { FC } from "react";
-import { Game, GameStatKeys, GameStatKeysAbbrev, Player } from "../../../types";
+import {
+  Game,
+  GameStatKeys,
+  GameStatKeysAbbrev,
+  Player,
+  StatsForPlayerGames,
+} from "../../../types";
 import {
   Card,
   Stack,
@@ -17,11 +23,14 @@ import { useAppContext } from "../../../context/AppContext";
 
 export const PlayerSeasonStats: FC<{
   player: Player;
-  games: Game[];
+  games?: Game[];
+  rawStats?: StatsForPlayerGames;
   title?: string;
-}> = ({ player, games, title = "Season stats" }) => {
+}> = ({ player, rawStats, games, title = "Season stats" }) => {
   const { scoringMatrix } = useAppContext();
-  const stats = getStatsForPlayerGames(player.id, games, scoringMatrix);
+  if (!games && !rawStats) return <></>;
+  const stats =
+    rawStats ?? getStatsForPlayerGames(player.id, games ?? [], scoringMatrix);
   return (
     <Card sx={{ flexShrink: 0 }}>
       <Stack direction="column">

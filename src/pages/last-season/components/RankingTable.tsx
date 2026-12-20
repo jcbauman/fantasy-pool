@@ -14,36 +14,17 @@ import { useAppContext } from "../../../context/AppContext";
 import { normalizeStat } from "../../../utils/statsUtils";
 import { getPlayerNameAbbreviation } from "../../players/utils/playerUtils";
 import { getPastSeasonHistoricalRecord } from "../../../backend/endpoints/records";
-import { getSeasonStart, getThreeMonthsAgo } from "../../../utils/dateUtils";
+import { getSeasonStart, getXMonthsAgo } from "../../../utils/dateUtils";
 import { SeasonRecords } from "../../../types";
 
 import ArrowUpwardOutlinedIcon from "@mui/icons-material/ArrowUpwardOutlined";
 import ArrowDownwardOutlinedIcon from "@mui/icons-material/ArrowDownwardOutlined";
 
-export const RankingTable: FC = () => {
-  const { records, players, authState } = useAppContext();
-  const [twoSeasonsAgoRecords, setRecords] = useState<
-    SeasonRecords | undefined
-  >(undefined);
-  const [loading, setLoading] = useState(true);
-
-  useEffect(() => {
-    const getLastSeasonRecords = async (): Promise<void> => {
-      if (authState.user?.leagueId) {
-        setLoading(true);
-        const res = await getPastSeasonHistoricalRecord(
-          getSeasonStart(getThreeMonthsAgo())
-        );
-        if (res) {
-          setRecords(res);
-        } else {
-          setRecords(undefined);
-        }
-      }
-      setLoading(false);
-    };
-    getLastSeasonRecords();
-  }, [authState.user?.leagueId]);
+export const RankingTable: FC<{
+  records: SeasonRecords | undefined;
+  twoSeasonsAgoRecords: SeasonRecords | undefined;
+}> = ({ records, twoSeasonsAgoRecords }) => {
+  const { players } = useAppContext();
 
   if (!records || !players) return <></>;
   const sortedPlayers = [...players].sort((a, b) => {
@@ -103,13 +84,9 @@ export const RankingTable: FC = () => {
                     </Typography>
                   </TableCell>
                   <TableCell sx={{ textAlign: "center" }}>
-                    {loading ? (
-                      <CircularProgress size={20} />
-                    ) : (
-                      getDeltaIcon(
-                        rank + 1,
-                        twoSeasonsAgoRecords?.[player.id]?.rank
-                      )
+                    {getDeltaIcon(
+                      rank + 1,
+                      twoSeasonsAgoRecords?.[player.id]?.rank
                     )}
                   </TableCell>
                 </TableRow>

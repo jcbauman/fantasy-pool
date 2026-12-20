@@ -1,5 +1,5 @@
 import { FC } from "react";
-import { Game, Player } from "../../../types";
+import { LocationPerformance } from "../../../types";
 import {
   Card,
   Table,
@@ -10,20 +10,13 @@ import {
   TableRow,
   Typography,
 } from "@mui/material";
-import { useAppContext } from "../../../context/AppContext";
-import { getBestAndWorstLocation } from "../hooks/utils";
+
 import { normalizeStat } from "../../../utils/statsUtils";
 
-export const TopLocation: FC<{ games: Game[]; player: Player | undefined }> = ({
-  games,
-  player,
-}) => {
-  const { scoringMatrix } = useAppContext();
-  const locationCalculations = getBestAndWorstLocation(
-    games,
-    player?.id,
-    scoringMatrix
-  );
+export const TopLocation: FC<{
+  locationPerformance?: LocationPerformance;
+}> = ({ locationPerformance }) => {
+  if (!locationPerformance) return <></>;
   return (
     <Card sx={{ flexShrink: 0, p: 2 }}>
       <Typography sx={{ mb: 1 }}>Performance By Location</Typography>
@@ -47,12 +40,12 @@ export const TopLocation: FC<{ games: Game[]; player: Player | undefined }> = ({
               </TableCell>
               <TableCell>
                 <Typography noWrap>
-                  <i>{locationCalculations.best.name}</i>
+                  <i>{locationPerformance.best.name}</i>
                 </Typography>
               </TableCell>
               <TableCell>
                 <Typography>
-                  {normalizeStat(locationCalculations.best.totalPoints)}
+                  {normalizeStat(locationPerformance.best.totalPoints)}
                 </Typography>
               </TableCell>
             </TableRow>
@@ -62,12 +55,12 @@ export const TopLocation: FC<{ games: Game[]; player: Player | undefined }> = ({
               </TableCell>
               <TableCell>
                 <Typography noWrap>
-                  <i>{locationCalculations.worst.name}</i>
+                  <i>{locationPerformance.worst.name}</i>
                 </Typography>
               </TableCell>
               <TableCell>
                 <Typography>
-                  {normalizeStat(locationCalculations.worst.totalPoints)}
+                  {normalizeStat(locationPerformance.worst.totalPoints)}
                 </Typography>
               </TableCell>
             </TableRow>
@@ -79,7 +72,7 @@ export const TopLocation: FC<{ games: Game[]; player: Player | undefined }> = ({
                 <Typography noWrap># of Locations</Typography>
               </TableCell>
               <TableCell>
-                <Typography>{locationCalculations.locationsCount}</Typography>
+                <Typography>{locationPerformance.locationsCount}</Typography>
               </TableCell>
             </TableRow>
           </TableBody>

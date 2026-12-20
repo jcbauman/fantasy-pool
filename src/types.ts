@@ -40,6 +40,7 @@ export interface League {
   leagueManagerMessage?: string;
   scoringMatrix?: { [key: string]: number };
   release2024Wrapped?: boolean;
+  seasonLength?: number;
 }
 
 export interface Game {
@@ -110,10 +111,16 @@ export interface FullSeasonRecordObject {
   seasonEndDate: string;
   records: SeasonRecords;
   leagueId: string;
+  createdAt?: Timestamp;
+  id?: string;
 }
 
 export interface SeasonRecords {
-  [playerId: string]: StatsForPlayerGames & { rank: number };
+  [playerId: string]: StatsForPlayerGames & {
+    rank: number;
+    profilePictureUrl?: string;
+    locationPerformance?: LocationPerformance;
+  };
 }
 
 export type StatsForPlayerGames = GameStat & {
@@ -124,3 +131,9 @@ export type StatsForPlayerGames = GameStat & {
   fantasyScore: number;
   fantasyGameAvg: number;
 };
+
+export interface LocationPerformance {
+  best: { totalPoints: number; name: string };
+  worst: { totalPoints: number; name: string };
+  locationsCount: number;
+}

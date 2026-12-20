@@ -109,7 +109,7 @@ export const LeagueInfoPage: FC = () => {
           <Typography variant="overline">Format and Timeline</Typography>
           <Typography variant="body2">
             The league is set to standard 8-ball bar pool format. Regular
-            seasons will last three months.
+            seasons will last {league?.seasonLength ?? 3} months.
           </Typography>
         </Card>
         <Card sx={{ p: 2, overflow: "visible", mb: 2 }}>

@@ -1,6 +1,6 @@
 import { matchPath, useLocation } from "react-router-dom";
 import { useAppContext } from "../../../context/AppContext";
-import { getSeasonString, getThreeMonthsAgo } from "../../../utils/dateUtils";
+import { getSeasonString, getXMonthsAgo } from "../../../utils/dateUtils";
 
 interface UseTopNav {
   title: string;
@@ -50,8 +50,7 @@ export const useTopNav = (): UseTopNav => {
     return { title: "Edit game", showBackButton: true };
   } else if (location.pathname.startsWith("/last-season"))
     return {
-      title: `${getSeasonString(getThreeMonthsAgo())} season`,
-      showBackButton: true,
+      title: "League history",
     };
   else if (location.pathname === "/forgot-password")
     return { title: "Reset password" };

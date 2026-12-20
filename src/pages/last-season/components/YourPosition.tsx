@@ -8,14 +8,14 @@ import {
 } from "../../stats-wrapped/wrappedUtils";
 import styled from "@emotion/styled";
 import { normalizePercentage, normalizeStat } from "../../../utils/statsUtils";
-import { Player } from "../../../types";
+import { Player, SeasonRecords } from "../../../types";
 import IosShareOutlinedIcon from "@mui/icons-material/IosShareOutlined";
 import { PlayerAvatar } from "../../../shared-components/PlayerAvatar";
 
-export const YourPosition: FC<{ player: Player | undefined }> = ({
-  player,
-}) => {
-  const { records } = useAppContext();
+export const YourPosition: FC<{
+  player: Player | undefined;
+  records: SeasonRecords | undefined;
+}> = ({ player, records }) => {
   if (!player || !records) return <></>;
   const rank = records[player.id]?.rank;
   const medal = getMedal(rank);
@@ -35,6 +35,7 @@ export const YourPosition: FC<{ player: Player | undefined }> = ({
             player={player}
             typographyProps={{ variant: "h4" }}
             sx={{ width: "100px", height: "100px" }}
+            profilePicOverride={records[player.id]?.profilePictureUrl}
           />
         </LargeBadge>
         <Stack direction="column" sx={{ width: "100%", ml: 2 }}>

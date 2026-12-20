@@ -1,4 +1,4 @@
-import { Button, Collapse, IconButton, Stack } from "@mui/material";
+import { Button, Collapse, IconButton, Stack, Typography } from "@mui/material";
 import { FC, useEffect, useState } from "react";
 import { Check, Close } from "@mui/icons-material";
 import { ScoringButtonGroup } from "./ScoringButtonGroup";
@@ -68,6 +68,15 @@ export const MultiBallCollapseV2: FC<MultiBallDialogProps> = ({
           <Check />
         </Button>
       </Stack>
+      <Collapse
+        collapsedSize={0}
+        in={numBalls > 6}
+        sx={{ justifyContent: "center", width: "100%" }}
+      >
+        <Typography variant={numBalls === 8 ? "h4" : "body1"} align="center">
+          BRUH
+        </Typography>
+      </Collapse>
     </Collapse>
   );
 };

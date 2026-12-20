@@ -2,9 +2,12 @@ import { Card, Slide, Stack, Typography } from "@mui/material";
 import React, { useRef, useState, useEffect } from "react";
 import { useAppContext } from "../../../context/AppContext";
 import { getPlayerWithMostScratches } from "../hooks/utils";
+import { SeasonRecords } from "../../../types";
 
-export const ScratchKing: React.FC = () => {
-  const { records, players } = useAppContext();
+export const ScratchKing: React.FC<{ records: SeasonRecords }> = ({
+  records,
+}) => {
+  const { players } = useAppContext();
   const { scratcher, count } = getPlayerWithMostScratches(records, players);
   const containerRef = useRef<HTMLDivElement | null>(null);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
@@ -105,7 +108,11 @@ export const ScratchKing: React.FC = () => {
           }}
         >
           <img
-            src={scratcher?.profilePictureUrl ?? ""}
+            src={
+              records?.[scratcher?.id ?? ""]?.profilePictureUrl ??
+              scratcher?.profilePictureUrl ??
+              ""
+            }
             alt="Scratchable content"
             style={{
               width: "100%",

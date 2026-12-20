@@ -11,13 +11,21 @@ export const PlayerAvatar: FC<{
   player?: Player;
   typographyProps?: any;
   sx?: any;
+  profilePicOverride?: string;
   onClick?: (e: React.MouseEvent<HTMLDivElement>) => void;
-}> = ({ player, typographyProps, sx, onClick, ...rest }) => {
+}> = ({
+  player,
+  typographyProps,
+  sx,
+  onClick,
+  profilePicOverride,
+  ...rest
+}) => {
   if (!player) return <></>;
   return (
     <MUIAvatar
       alt={getPlayerFullName(player)}
-      src={player.profilePictureUrl}
+      src={profilePicOverride ?? player.profilePictureUrl}
       sx={sx}
       onClick={onClick}
       {...rest}

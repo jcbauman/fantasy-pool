@@ -1,4 +1,4 @@
-import { getAllGamesForLastSeason } from "../../../backend/endpoints/games";
+import { getAllGamesForSeason } from "../../../backend/endpoints/games";
 import {
   Game,
   GameStat,
@@ -10,6 +10,7 @@ import {
 import { defaultGameStat } from "../../../utils/constants";
 import { didPlayerWinGame } from "../../../utils/gameUtils";
 import { getFantasyScoreForPlayerSeason } from "../../../utils/statsUtils";
+import { getBestAndWorstLocation } from "../../last-season/hooks/utils";
 
 export const getPlayerNameAbbreviation = (player?: Player): string => {
   if (!player?.firstName || !player?.lastName) return "";
@@ -261,22 +262,30 @@ export const getPlayerTrends = (
 };
 
 export const createRecordsForPlayers = async (
-  playerIds: string[],
-  scoringMatrix: Record<string, number>
+  players: Player[],
+  scoringMatrix: Record<string, number>,
+  seasonsAgo: number
 ): Promise<SeasonRecords | undefined> => {
-  const games = await getAllGamesForLastSeason();
+  const games = await getAllGamesForSeason(seasonsAgo);
   if (!games || !games.length) return undefined;
   let records: SeasonRecords = {};
   let rankings: { playerId: string; fantasyScore: number }[] = [];
-  playerIds.forEach((playerId) => {
-    const stats = getStatsForPlayerGames(playerId, games, scoringMatrix);
+  players.forEach((player) => {
+    const stats = getStatsForPlayerGames(player.id, games, scoringMatrix);
+    const locationPerformance = getBestAndWorstLocation(
+      games,
+      player.id,
+      scoringMatrix
+    );
     if (stats.totalGames > 0) {
-      records[playerId] = {
+      records[player.id] = {
         ...stats,
+        locationPerformance,
+        profilePictureUrl: player.profilePictureUrl,
         rank: 1000, // Placeholder for rank, to be updated next
       };
       rankings.push({
-        playerId,
+        playerId: player.id,
         fantasyScore: stats.fantasyScore,
       });
     }

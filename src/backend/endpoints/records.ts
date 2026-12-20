@@ -1,8 +1,16 @@
-import { addDoc, getDocs, query, where } from "firebase/firestore";
+import {
+  addDoc,
+  doc,
+  getDocs,
+  query,
+  updateDoc,
+  where,
+} from "firebase/firestore";
 import { FullSeasonRecordObject, SeasonRecords } from "../../types";
 import { RECORDS_COLLECTION } from "../firebase/controller";
 import { getSeasonStart } from "../../utils/dateUtils";
 import { sendErrorNotification } from "../../shared-components/toasts/notificationToasts";
+import { db } from "../firebase/firebaseConfig";
 
 export const getPastSeasonHistoricalRecord = async (
   seasonStart?: string
@@ -17,12 +25,49 @@ export const getPastSeasonHistoricalRecord = async (
     const querySnapshot = await getDocs(q);
     const documents = querySnapshot.docs.map((doc) => ({
       ...doc.data(),
-    }));
-    const fullRec = documents[0] as FullSeasonRecordObject;
-    return fullRec?.records;
+    })) as FullSeasonRecordObject[];
+
+    const mostRecent = documents
+      .filter((doc) => doc.createdAt)
+      .sort((a, b) => b.createdAt!.toMillis() - a.createdAt!.toMillis())[0];
+
+    return (mostRecent ?? documents[0])?.records;
   } catch (error) {
     sendErrorNotification(`Error querying historical record: ${error} `);
     return undefined;
+  }
+};
+
+export const getAllRecordsForLeague = async (
+  leagueId: string
+): Promise<FullSeasonRecordObject[] | undefined> => {
+  const q = query(RECORDS_COLLECTION, where("leagueId", "==", leagueId));
+
+  try {
+    const querySnapshot = await getDocs(q);
+    const documents = querySnapshot.docs.map((doc) => ({
+      id: doc.id,
+      ...doc.data(),
+    })) as (FullSeasonRecordObject & { id: string })[];
+
+    const recordsByDate = new Map<string, typeof documents>();
+
+    documents.forEach((doc) => {
+      const group = recordsByDate.get(doc.seasonEndDate) ?? [];
+      group.push(doc);
+      recordsByDate.set(doc.seasonEndDate, group);
+    });
+
+    return Array.from(recordsByDate.values()).map((group) => {
+      const mostRecent = group
+        .filter((doc) => doc.createdAt)
+        .sort((a, b) => b.createdAt!.toMillis() - a.createdAt!.toMillis())[0];
+
+      return mostRecent ?? group[0];
+    });
+  } catch (error) {
+    sendErrorNotification(`Error querying records: ${error}`);
+    return [];
   }
 };
 

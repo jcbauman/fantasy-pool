@@ -39,7 +39,7 @@ interface AppContextType {
   scoringMatrix: Record<string, number>;
   authState: UseAuthState;
   notificationBadgesState: NotificationBadgesState;
-  records: SeasonRecords | undefined;
+  lastSeasonRecords: SeasonRecords | undefined;
   initialLoading: boolean;
 }
 
@@ -55,7 +55,9 @@ export const AppContextProvider: React.FC<{ children: ReactNode }> = ({
   children,
 }) => {
   const [league, setLeague] = useState<League | undefined>(undefined);
-  const [records, setRecords] = useState<SeasonRecords | undefined>(undefined);
+  const [lastSeasonRecords, setLastSeasonRecords] = useState<
+    SeasonRecords | undefined
+  >(undefined);
   const [loadingLeague, setLoadingLeague] = useState(true);
   const [loadingRecords, setLoadingRecords] = useState(true);
   const users = useFetchUsers();
@@ -88,9 +90,9 @@ export const AppContextProvider: React.FC<{ children: ReactNode }> = ({
       if (authState.user?.leagueId) {
         const res = await getPastSeasonHistoricalRecord();
         if (res) {
-          setRecords(res);
+          setLastSeasonRecords(res);
         } else {
-          setRecords(undefined);
+          setLastSeasonRecords(undefined);
           sendErrorNotification("Could not fetch records");
         }
       }
@@ -118,7 +120,7 @@ export const AppContextProvider: React.FC<{ children: ReactNode }> = ({
         scoringMatrix,
         authState,
         notificationBadgesState,
-        records,
+        lastSeasonRecords,
         initialLoading: loadingLeague || loadingRecords || !league,
       }}
     >

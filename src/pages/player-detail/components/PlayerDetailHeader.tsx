@@ -11,8 +11,10 @@ export const PlayerDetailHeader: FC<{
   player: Player;
   playerGames: Game[];
 }> = ({ player, playerGames }) => {
-  const { records } = useAppContext();
-  const playerRankLastSeason = records ? records[player.id]?.rank : 0;
+  const { lastSeasonRecords } = useAppContext();
+  const playerRankLastSeason = lastSeasonRecords
+    ? lastSeasonRecords[player.id]?.rank
+    : 0;
   const playerPlacedLastSeason = playerRankLastSeason
     ? playerRankLastSeason < 4
     : false;

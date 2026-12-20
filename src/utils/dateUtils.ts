@@ -47,13 +47,16 @@ export const getSeasonEmoji = (date?: Date): string => {
   return seasons[seasonIndex];
 };
 
-export const getThreeMonthsAgo = (specificDate?: Date): Date => {
+export const getXMonthsAgo = (numMonths: number, specificDate?: Date): Date => {
   const now = specificDate ?? new Date();
-  now.setMonth(now.getMonth() - 3);
+  now.setMonth(now.getMonth() - numMonths);
   return now;
 };
 
-export const formatSeasonString = (specificDate?: Date): string => {
+export const formatSeasonString = (
+  specificDate?: Date,
+  withEndDate?: boolean
+): string => {
   const date = specificDate ?? new Date();
   const year = date.getUTCFullYear();
   const month = date.getUTCMonth();
@@ -61,14 +64,16 @@ export const formatSeasonString = (specificDate?: Date): string => {
   const seasonIndex = Math.floor(month / 3);
   const endMonths = [2, 5, 8, 11];
   const endDate = new Date(Date.UTC(year, endMonths[seasonIndex] + 1, 0));
-  return `${year} ${
-    seasons[seasonIndex]
-  } Season - through ${endDate.toLocaleString("en-US", {
-    month: "long",
-    day: "numeric",
-    year: "numeric",
-    timeZone: "UTC",
-  })}`;
+  return `${year} ${seasons[seasonIndex]} Season ${
+    withEndDate
+      ? `- through ${endDate.toLocaleString("en-US", {
+          month: "long",
+          day: "numeric",
+          year: "numeric",
+          timeZone: "UTC",
+        })}`
+      : ""
+  }`;
 };
 
 export const getSeasonStart = (specificDate?: Date): string => {

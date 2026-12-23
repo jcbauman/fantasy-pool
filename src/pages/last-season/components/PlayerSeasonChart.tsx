@@ -20,7 +20,7 @@ import {
   ToggleButton,
   ToggleButtonGroup,
 } from "@mui/material";
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { fireAnalyticsEvent } from "../../../shared-components/hooks/analytics";
 import { useAppContext } from "../../../context/AppContext";
 import { getPlayerFullName } from "../../players/utils/playerUtils";
@@ -31,7 +31,13 @@ interface PlayerSeasonChartProps {
 }
 
 const COLORS = ["#ebb604", "#cc1301", "#0c1a7d", "#02694b", "#770504"];
-const DISALLOWED_AVG = ["rank", "winPercentage", "totalSessions", "totalGames"];
+const DISALLOWED_AVG = [
+  "rank",
+  "winPercentage",
+  "totalSessions",
+  "totalGames",
+  "totalLocations",
+];
 const FLIP_Y_AXIS = ["rank"];
 
 export const PlayerSeasonChart = ({
@@ -49,6 +55,26 @@ export const PlayerSeasonChart = ({
     }
   }, [statKey]);
 
+  const getItemForStat = useCallback(
+    (
+      season: FullSeasonRecordObject,
+      trendType: number,
+      key: keyof FullSeasonRecordObject["records"][string] | "totalLocations",
+      playerId: string
+    ): number | undefined => {
+      const record = season.records[playerId];
+
+      if (key === "totalLocations") {
+        return Number(record?.locationPerformance?.locationsCount ?? 0);
+      }
+
+      const value = Number(record?.[key] ?? 0);
+
+      return trendType === 0 ? value : value / Number(record?.totalGames ?? 1);
+    },
+    []
+  );
+
   const playerSeasons = useMemo(
     () =>
       [...seasons]
@@ -63,16 +89,17 @@ export const PlayerSeasonChart = ({
           };
 
           selectedPlayerIds.forEach((playerId) => {
-            result[playerId] =
-              trendType === 0
-                ? season.records[playerId]?.[statKey]
-                : Number(season.records[playerId]?.[statKey] ?? 0) /
-                  Number(season.records[playerId]?.["totalGames"] ?? 1);
+            result[playerId] = getItemForStat(
+              season,
+              trendType,
+              statKey,
+              playerId
+            );
           });
 
           return result;
         }),
-    [seasons, selectedPlayerIds, statKey, trendType]
+    [seasons, selectedPlayerIds, statKey, trendType, getItemForStat]
   );
 
   const formatDate = (date: string) =>
@@ -98,7 +125,7 @@ export const PlayerSeasonChart = ({
     "rank",
     "totalWins",
     "totalGames",
-    "totalSessions",
+    "totalLocations",
     "winsBy8BallSink",
     "winsByOpponentScratch",
     "lossesBy8BallSink",

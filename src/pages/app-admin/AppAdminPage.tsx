@@ -1,19 +1,18 @@
-import { FC, useState } from "react";
+import { FC, useEffect, useState } from "react";
 import { PageContainer } from "../../shared-components/PageContainer";
 import { Button, Card, Stack } from "@mui/material";
 import { useNavigate } from "react-router-dom";
 import { useAppContext } from "../../context/AppContext";
-import { handleExportGames } from "./adminUtils";
+import { handleExportGames, handleExportRecords } from "./adminUtils";
 import FileDownloadOutlinedIcon from "@mui/icons-material/FileDownloadOutlined";
 import SendOutlinedIcon from "@mui/icons-material/SendOutlined";
 import QueryStatsIcon from "@mui/icons-material/QueryStats";
-import {
-  getSeasonStart,
-  getSeasonString,
-  getXMonthsAgo,
-} from "../../utils/dateUtils";
+import { getSeasonStart, getXMonthsAgo } from "../../utils/dateUtils";
 import { createRecordsForPlayers } from "../players/utils/playerUtils";
-import { addNewSeasonRecords } from "../../backend/endpoints/records";
+import {
+  addNewSeasonRecords,
+  getAllRecordsForLeague,
+} from "../../backend/endpoints/records";
 import {
   sendErrorNotification,
   sendSuccessNotification,
@@ -24,6 +23,7 @@ import { useDispatch } from "react-redux";
 import { Timestamp } from "firebase/firestore";
 import { SeasonPicker } from "../../shared-components/SeasonPicker";
 import { copyToClipboard } from "../stats-wrapped/wrappedUtils";
+import { FullSeasonRecordObject } from "../../types";
 
 export const AppAdminPage: FC = () => {
   const {
@@ -42,6 +42,17 @@ export const AppAdminPage: FC = () => {
   const message = `You have been invited to join my Fantasy Pool league. Get started at https://www.fantasy-pool.com/#/sign-in?leagueInvite=${process.env.REACT_APP_LEAGUE_PASSWORD}`;
   const smsUrl = `sms:?body=${message}`;
 
+  const [allRecords, setAllRecords] = useState<FullSeasonRecordObject[]>([]);
+  useEffect(() => {
+    const fetchPlayerData = async (leagueId: string) => {
+      const records = await getAllRecordsForLeague(leagueId);
+      setAllRecords(records ?? []);
+    };
+    if (league?.id) {
+      fetchPlayerData(league.id);
+    }
+  }, [league?.id]);
+
   return (
     <PageContainer authedRoute>
       <Stack direction="column" spacing={3} sx={{ p: 2 }}>
@@ -56,7 +67,7 @@ export const AppAdminPage: FC = () => {
             Send league invite message
           </Button>
         </Card>
-        <Card sx={{ p: 2 }}>
+        <Card sx={{ p: 2, gap: 1, display: "flex", flexDirection: "column" }}>
           <Button
             startIcon={<FileDownloadOutlinedIcon />}
             fullWidth
@@ -64,6 +75,14 @@ export const AppAdminPage: FC = () => {
             onClick={() => handleExportGames(games)}
           >
             Export {games.length} games to file
+          </Button>
+          <Button
+            startIcon={<FileDownloadOutlinedIcon />}
+            fullWidth
+            variant="outlined"
+            onClick={() => handleExportRecords(allRecords)}
+          >
+            Export {allRecords.length} league records to file
           </Button>
         </Card>
         <Card sx={{ p: 2 }}>

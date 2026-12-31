@@ -270,6 +270,7 @@ export const createRecordsForPlayers = async (
   if (!games || !games.length) return undefined;
   let records: SeasonRecords = {};
   let rankings: { playerId: string; fantasyScore: number }[] = [];
+  let fantasyAvgRankings: { playerId: string; fantasyAvg: number }[] = [];
   players.forEach((player) => {
     const stats = getStatsForPlayerGames(player.id, games, scoringMatrix);
     const locationPerformance = getBestAndWorstLocation(
@@ -282,11 +283,16 @@ export const createRecordsForPlayers = async (
         ...stats,
         locationPerformance,
         profilePictureUrl: player.profilePictureUrl,
-        rank: 1000, // Placeholder for rank, to be updated next
+        rank: 1000, // Placeholders for rank, to be updated next
+        fantasyAvgRank: 1000,
       };
       rankings.push({
         playerId: player.id,
         fantasyScore: stats.fantasyScore,
+      });
+      fantasyAvgRankings.push({
+        playerId: player.id,
+        fantasyAvg: stats.fantasyScore / stats.totalGames,
       });
     }
   });
@@ -295,6 +301,10 @@ export const createRecordsForPlayers = async (
   // Assign ranks based on sorted order
   rankings.forEach((ranking, index) => {
     records[ranking.playerId].rank = index + 1; // Rank starts from 1
+  });
+  fantasyAvgRankings.sort((a, b) => b.fantasyAvg - a.fantasyAvg);
+  fantasyAvgRankings.forEach((ranking, index) => {
+    records[ranking.playerId].fantasyAvgRank = index + 1;
   });
   return records;
 };

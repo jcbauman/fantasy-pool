@@ -1,5 +1,10 @@
 import { doc, getDocs, Timestamp, updateDoc } from "firebase/firestore";
-import { Game, GameStat, GameStatKeys } from "../../types";
+import {
+  FullSeasonRecordObject,
+  Game,
+  GameStat,
+  GameStatKeys,
+} from "../../types";
 import { GAMES_COLLECTION } from "../../backend/firebase/controller";
 import { db } from "../../backend/firebase/firebaseConfig";
 import { formatDateToMMDD } from "../../utils/dateUtils";
@@ -103,6 +108,18 @@ export const handleExportGames = (data: Game[]) => {
   link.href = URL.createObjectURL(blob);
   const date = new Date();
   link.download = `games-db-${date.toString()}.txt`;
+  document.body.appendChild(link);
+  link.click();
+  document.body.removeChild(link);
+};
+
+export const handleExportRecords = (data: FullSeasonRecordObject[]) => {
+  const dataStr = JSON.stringify(data);
+  const blob = new Blob([dataStr], { type: "text/plain;charset=utf-8" });
+  const link = document.createElement("a");
+  link.href = URL.createObjectURL(blob);
+  const date = new Date();
+  link.download = `records-db-${date.toString()}.txt`;
   document.body.appendChild(link);
   link.click();
   document.body.removeChild(link);

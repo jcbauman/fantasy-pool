@@ -15,6 +15,10 @@ export const PlayerDetailHeader: FC<{
   const playerRankLastSeason = lastSeasonRecords
     ? lastSeasonRecords[player.id]?.rank
     : 0;
+  const playerFtsyAvgRankLastSeason = lastSeasonRecords
+    ? lastSeasonRecords[player.id]?.fantasyAvgRank
+    : 0;
+  const hadBestAvg = playerFtsyAvgRankLastSeason === 1;
   const playerPlacedLastSeason = playerRankLastSeason
     ? playerRankLastSeason < 4
     : false;
@@ -62,7 +66,8 @@ export const PlayerDetailHeader: FC<{
           {playerPlacedLastSeason && (
             <Typography variant="overline">
               Last season: {getMedal(playerRankLastSeason)}
-              {toOrdinal(playerRankLastSeason)} place
+              {toOrdinal(playerRankLastSeason)} place{" "}
+              {hadBestAvg && " ~  🎖️Best Average"}
             </Typography>
           )}
         </Stack>

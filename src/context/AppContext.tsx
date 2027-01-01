@@ -20,7 +20,6 @@ import {
   NotificationBadgesState,
   useNotificationBadges,
 } from "../shared-components/hooks/useNotificationBadges";
-import { sendErrorNotification } from "../shared-components/toasts/notificationToasts";
 import { useFetchUsers } from "../backend/endpoints/users";
 import { useFetchPlayers } from "../backend/endpoints/players";
 import { useFetchGamesAfterDate } from "../backend/endpoints/games";
@@ -93,7 +92,7 @@ export const AppContextProvider: React.FC<{ children: ReactNode }> = ({
           setLastSeasonRecords(res);
         } else {
           setLastSeasonRecords(undefined);
-          sendErrorNotification("Could not fetch records");
+          console.error("Could not fetch records");
         }
       }
       setLoadingRecords(false);

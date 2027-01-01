@@ -20,7 +20,6 @@ import {
   NotificationBadgesState,
   useNotificationBadges,
 } from "../shared-components/hooks/useNotificationBadges";
-import { sendErrorNotification } from "../shared-components/toasts/notificationToasts";
 import { useFetchUsers } from "../backend/endpoints/users";
 import { useFetchPlayers } from "../backend/endpoints/players";
 import { useFetchGamesAfterDate } from "../backend/endpoints/games";

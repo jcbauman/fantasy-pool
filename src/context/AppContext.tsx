@@ -93,7 +93,7 @@ export const AppContextProvider: React.FC<{ children: ReactNode }> = ({
           setLastSeasonRecords(res);
         } else {
           setLastSeasonRecords(undefined);
-          sendErrorNotification("Could not fetch records");
+          console.error("Could not fetch records");
         }
       }
       setLoadingRecords(false);
